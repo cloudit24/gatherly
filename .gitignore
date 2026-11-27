@@ -10,4 +10,3 @@ data/
 .DS_Store
 npm-debug.log*
 .env.bak.*
-.ai/
