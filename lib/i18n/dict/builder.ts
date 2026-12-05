@@ -213,8 +213,8 @@ const dict: AreaDict = {
     "The language people see first. A link with ?lang= still wins.": "اللغة التي يراها الناس أولًا. الرابط الذي يحتوي ?lang= له الأولوية.",
     // Per-form notifications
     "Alerts for this form": "تنبيهات هذا النموذج",
-    "Send new responses to people who don’t have a FormCraft account.": "أرسل الردود الجديدة إلى أشخاص ليس لديهم حساب في FormCraft.",
-    "Team members choose their own alerts in My profile → Notifications. Use this for people outside FormCraft and for respondents.": "يختار أعضاء الفريق تنبيهاتهم من ملفي الشخصي ← الإشعارات. استخدم هذا القسم للأشخاص من خارج FormCraft وللمستجيبين.",
+    "Send new responses to people who don’t have a Gatherly account.": "أرسل الردود الجديدة إلى أشخاص ليس لديهم حساب في Gatherly.",
+    "Team members choose their own alerts in My profile → Notifications. Use this for people outside Gatherly and for respondents.": "يختار أعضاء الفريق تنبيهاتهم من ملفي الشخصي ← الإشعارات. استخدم هذا القسم للأشخاص من خارج Gatherly وللمستجيبين.",
     "Channel": "القناة",
     "Attachment": "المرفق",
     "No file": "بدون ملف",
@@ -502,8 +502,8 @@ const dict: AreaDict = {
     "The language people see first. A link with ?lang= still wins.": "மக்கள் முதலில் பார்க்கும் மொழி. ?lang= உள்ள இணைப்பு இன்னும் முன்னுரிமை பெறும்.",
     // Per-form notifications
     "Alerts for this form": "இந்தப் படிவத்துக்கான அறிவிப்புகள்",
-    "Send new responses to people who don’t have a FormCraft account.": "FormCraft கணக்கு இல்லாதவர்களுக்குப் புதிய பதில்களை அனுப்பு.",
-    "Team members choose their own alerts in My profile → Notifications. Use this for people outside FormCraft and for respondents.": "குழு உறுப்பினர்கள் தங்கள் அறிவிப்புகளை என் சுயவிவரம் → அறிவிப்புகள் இல் தேர்வு செய்வார்கள். FormCraft-க்கு வெளியே உள்ளவர்களுக்கும் பதிலளித்தவர்களுக்கும் இதைப் பயன்படுத்துங்கள்.",
+    "Send new responses to people who don’t have a Gatherly account.": "Gatherly கணக்கு இல்லாதவர்களுக்குப் புதிய பதில்களை அனுப்பு.",
+    "Team members choose their own alerts in My profile → Notifications. Use this for people outside Gatherly and for respondents.": "குழு உறுப்பினர்கள் தங்கள் அறிவிப்புகளை என் சுயவிவரம் → அறிவிப்புகள் இல் தேர்வு செய்வார்கள். Gatherly-க்கு வெளியே உள்ளவர்களுக்கும் பதிலளித்தவர்களுக்கும் இதைப் பயன்படுத்துங்கள்.",
     "Channel": "சேனல்",
     "Attachment": "இணைப்பு",
     "No file": "கோப்பு இல்லை",

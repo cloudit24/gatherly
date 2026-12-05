@@ -129,8 +129,8 @@ export function NotificationSettings({
               <PasswordInput value={smtp.pass} onChange={(e) => setS('pass', e.target.value)} autoComplete="new-password" placeholder={initialSmtp.hasPass ? t('••••••••  (saved)') : ''} />
             </Field>
           </div>
-          <Field label={t('From address')} hint={t('e.g. {example}. Defaults to the username.', { example: '"FormCraft <forms@example.com>"' })}>
-            <input className="input" value={smtp.from} onChange={(e) => setS('from', e.target.value)} placeholder="FormCraft <forms@example.com>" dir="ltr" />
+          <Field label={t('From address')} hint={t('e.g. {example}. Defaults to the username.', { example: '"Gatherly <forms@example.com>"' })}>
+            <input className="input" value={smtp.from} onChange={(e) => setS('from', e.target.value)} placeholder="Gatherly <forms@example.com>" dir="ltr" />
           </Field>
           <ToggleField
             label={t('Use SSL/TLS (secure)')}

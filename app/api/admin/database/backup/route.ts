@@ -20,14 +20,14 @@ export async function GET(req: Request) {
   if (format === 'sqlite') {
     if (dbProvider() !== 'sqlite') return NextResponse.json({ error: 'Raw file backups are only available for SQLite.' }, { status: 400 });
     // VACUUM INTO writes a consistent snapshot even while the app is running.
-    const tmp = path.join(os.tmpdir(), `formcraft-${Date.now()}.db`);
+    const tmp = path.join(os.tmpdir(), `gatherly-${Date.now()}.db`);
     await prisma.$executeRawUnsafe(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
     const buf = await fs.readFile(tmp);
     await fs.unlink(tmp).catch(() => {});
     return new NextResponse(buf, {
       headers: {
         'Content-Type': 'application/vnd.sqlite3',
-        'Content-Disposition': `attachment; filename="formcraft-${stamp()}.db"`,
+        'Content-Disposition': `attachment; filename="gatherly-${stamp()}.db"`,
       },
     });
   }
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
   return new NextResponse(body, {
     headers: {
       'Content-Type': 'application/json',
-      'Content-Disposition': `attachment; filename="formcraft-export-${stamp()}.json"`,
+      'Content-Disposition': `attachment; filename="gatherly-export-${stamp()}.json"`,
     },
   });
 }

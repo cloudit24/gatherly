@@ -11,8 +11,8 @@ import type { AboutInfo } from '@/lib/about';
 import { cn, formatDateTime } from '@/lib/utils';
 import { SettingsCard, sendJson } from './settings-ui';
 
-const REPO = 'https://github.com/shatheitguy/formcraft';
-const RAW = 'https://raw.githubusercontent.com/shatheitguy/formcraft/main';
+const REPO = 'https://github.com/cloudit24/gatherly';
+const RAW = 'https://raw.githubusercontent.com/cloudit24/gatherly/main';
 
 const fmtBytes = (n: number | null) => (n == null ? '—' : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 function fmtUptime(s: number) {
@@ -59,7 +59,7 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
   }
 
   async function update() {
-    if (!confirm(t('Update FormCraft to version {v} now? The site may be unavailable for a minute while it rebuilds and restarts.', { v: info.latest ?? '' }))) return;
+    if (!confirm(t('Update Gatherly to version {v} now? The site may be unavailable for a minute while it rebuilds and restarts.', { v: info.latest ?? '' }))) return;
     setBusy('update');
     const r = await sendJson<{ status: AboutInfo['update'] }>('/api/admin/about', 'POST', { action: 'update' });
     setBusy(null);
@@ -101,7 +101,7 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
       <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
         <Logo className="h-14 w-14 shrink-0" />
         <div className="min-w-0 flex-1">
-          <div className="text-xl font-bold text-slate-900">FormCraft</div>
+          <div className="text-xl font-bold text-slate-900">Gatherly</div>
           <div className="text-sm text-slate-700">{t('The developer-first, self-hosted form builder.')}</div>
           <div className="mt-1 text-sm text-slate-600">
             {t('Version')} <span className="font-mono font-semibold text-slate-900">{info.version}</span>
@@ -120,7 +120,7 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
       {/* Updates */}
       <SettingsCard
         title={t('Updates')}
-        description={info.checkedAt ? t('Last checked {when}', { when: formatDateTime(info.checkedAt, locale) }) : t('FormCraft checks GitHub for a new version every 6 hours.')}
+        description={info.checkedAt ? t('Last checked {when}', { when: formatDateTime(info.checkedAt, locale) }) : t('Gatherly checks GitHub for a new version every 6 hours.')}
         icon={<RefreshCw />}
         aside={
           <Button onClick={check} loading={busy === 'check'} disabled={running} className="hidden sm:inline-flex">
@@ -156,8 +156,8 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
               </div>
               <p className="text-sm text-slate-700">
                 {info.supervisor === 'none'
-                  ? t('FormCraft downloads and builds the new version, then you restart it (it isn’t running under pm2 or systemd, so it can’t restart itself).')
-                  : t('FormCraft downloads and builds the new version, then restarts itself ({by}).', { by: info.supervisor })}
+                  ? t('Gatherly downloads and builds the new version, then you restart it (it isn’t running under pm2 or systemd, so it can’t restart itself).')
+                  : t('Gatherly downloads and builds the new version, then restarts itself ({by}).', { by: info.supervisor })}
               </p>
               {info.git?.localChanges && (
                 <p className="flex gap-2 text-sm font-medium text-amber-800">
@@ -182,7 +182,7 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
                       : info.update.state === 'failed'
                         ? t('The update failed')
                         : info.update.state === 'restart_needed'
-                          ? t('Built. Restart FormCraft to finish the update.')
+                          ? t('Built. Restart Gatherly to finish the update.')
                           : t('Updated. Restarting…')}
                   </div>
                   {info.update.error && <div className="mt-1">{t(info.update.error)}</div>}
@@ -203,8 +203,8 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
               <Terminal className="h-4 w-4 text-slate-600" />
               {info.install === 'docker' ? t('Update with Docker') : t('Update from the command line')}
             </div>
-            {info.install === 'docker' && <p className="text-sm text-slate-700">{t('FormCraft runs in Docker, so it updates by pulling the new image. Run this in the folder with your docker-compose.yml (your data stays in its volume):')}</p>}
-            {info.install !== 'docker' && <p className="text-sm text-slate-700">{t('Or update by hand in the FormCraft folder, then restart it:')}</p>}
+            {info.install === 'docker' && <p className="text-sm text-slate-700">{t('Gatherly runs in Docker, so it updates by pulling the new image. Run this in the folder with your docker-compose.yml (your data stays in its volume):')}</p>}
+            {info.install !== 'docker' && <p className="text-sm text-slate-700">{t('Or update by hand in the Gatherly folder, then restart it:')}</p>}
             <Cmd text={info.install === 'docker' ? dockerCmd : gitCmd} onCopy={copy} />
             {info.install === 'docker' && (
               <>
@@ -214,7 +214,7 @@ export function AboutSettings({ initial }: { initial: AboutInfo }) {
                   <Cmd label="Windows PowerShell" text={winCmd} onCopy={copy} />
                 </div>
                 <p className="flex gap-2 text-xs text-slate-600">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('On Unraid: Docker tab → FormCraft → Update (or “Check for updates” at the bottom of the Docker tab).')}
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('On Unraid: Docker tab → Gatherly → Update (or “Check for updates” at the bottom of the Docker tab).')}
                 </p>
               </>
             )}

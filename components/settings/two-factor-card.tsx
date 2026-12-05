@@ -442,8 +442,8 @@ function RecoveryCodes({ codes, onClose }: { codes: string[]; onClose: () => voi
   const text = codes.join('\n');
 
   function download() {
-    const url = URL.createObjectURL(new Blob([`${t('FormCraft recovery codes')}\n\n${text}\n`], { type: 'text/plain' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'formcraft-recovery-codes.txt' });
+    const url = URL.createObjectURL(new Blob([`${t('Gatherly recovery codes')}\n\n${text}\n`], { type: 'text/plain' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'gatherly-recovery-codes.txt' });
     a.click();
     URL.revokeObjectURL(url);
   }

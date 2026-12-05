@@ -351,8 +351,8 @@ export async function issueResetCode(
   const code = newEmailCode();
   await storeOtp(user.id, 'reset', code, RESET_CODE_MINUTES);
   void sendTo(dest, 'reset', code, RESET_CODE_MINUTES)
-    .then((ok) => ok || console.warn(`[formcraft] password reset ${channel} message for ${user.username} could not be sent`))
-    .catch(() => console.warn(`[formcraft] password reset ${channel} message for ${user.username} could not be sent`));
+    .then((ok) => ok || console.warn(`[gatherly] password reset ${channel} message for ${user.username} could not be sent`))
+    .catch(() => console.warn(`[gatherly] password reset ${channel} message for ${user.username} could not be sent`));
 }
 
 /** Sends one setup code for codes by message to every available destination at once. */

@@ -41,7 +41,7 @@ async function wanting(ids: string[], kind: NotifyEvent) {
 
 /** Email / Telegram / WhatsApp copies of a bell notification, fire-and-forget (loaded lazily: notify pulls in mail, reports, WhatsApp). */
 function alertExternally(alert: import('./notify').EventAlert) {
-  void import('./notify').then((m) => m.sendEventAlerts(alert)).catch((err) => console.error('[formcraft] event alert failed', err));
+  void import('./notify').then((m) => m.sendEventAlerts(alert)).catch((err) => console.error('[gatherly] event alert failed', err));
 }
 
 const FORM_VERB: Record<string, string> = { 'form.published': 'published', 'form.drafted': 'moved to draft', 'form.created': 'created', 'form.deleted': 'deleted' };
@@ -72,7 +72,7 @@ export async function notifyFormEvent(type: Exclude<ActivityType, 'submission' |
       link: type === 'form.deleted' ? undefined : link,
     });
   } catch (err) {
-    console.error('[formcraft] activity notification failed', err);
+    console.error('[gatherly] activity notification failed', err);
   }
 }
 
@@ -100,7 +100,7 @@ export async function notifySubmissionInApp(form: { id: string; title: string })
       }),
     );
   } catch (err) {
-    console.error('[formcraft] submission notification failed', err);
+    console.error('[gatherly] submission notification failed', err);
   }
 }
 
@@ -124,7 +124,7 @@ export async function listNotifications(userId: string, take = 30) {
 /* ------------------------------ software updates ------------------------------ */
 
 export const CURRENT_VERSION = process.env.FC_VERSION || '0.0.0';
-const VERSION_URL = process.env.FC_UPDATE_URL || 'https://raw.githubusercontent.com/shatheitguy/formcraft/main/VERSION';
+const VERSION_URL = process.env.FC_UPDATE_URL || 'https://raw.githubusercontent.com/cloudit24/gatherly/main/VERSION';
 const CHECK_EVERY = 6 * 3600_000;
 
 /** a > b for dotted numeric versions ("1.10.0" > "1.9.3"). */
@@ -137,9 +137,9 @@ export function newerVersion(a: string, b: string) {
   return false;
 }
 
-/** Asks GitHub for the newest version; tells every admin once per new version. FC_UPDATE_CHECK=false turns it off. */
+/** Asks GitHub for the newest version; tells every admin once per new version. Off unless FC_UPDATE_CHECK=true: by default the server makes no outbound request (no data leaves your install). */
 export async function checkForUpdate(force = false) {
-  if (process.env.FC_UPDATE_CHECK === 'false' && !force) return null;
+  if (process.env.FC_UPDATE_CHECK !== 'true' && !force) return null;
   try {
     const res = await fetch(VERSION_URL, { signal: AbortSignal.timeout(10_000), cache: 'no-store' });
     if (!res.ok) return null;
@@ -152,9 +152,9 @@ export async function checkForUpdate(force = false) {
     if (told?.value === latest) return latest;
     const admins = await systemAdmins();
     const data = JSON.stringify({ version: latest, current: CURRENT_VERSION } satisfies ActivityData);
-    const link = 'https://github.com/shatheitguy/formcraft/commits/main';
+    const link = 'https://github.com/cloudit24/gatherly/commits/main';
     if (admins.length) await prisma.notification.createMany({ data: admins.map((userId) => ({ userId, type: 'update.available', data, link })) });
-    alertExternally({ kind: 'system', userIds: admins, subject: `FormCraft ${latest} is available`, text: `FormCraft ${latest} is available (you have ${CURRENT_VERSION}).`, link });
+    alertExternally({ kind: 'system', userIds: admins, subject: `Gatherly ${latest} is available`, text: `Gatherly ${latest} is available (you have ${CURRENT_VERSION}).`, link });
     await prisma.appMeta.upsert({ where: { key: 'update.notified' }, create: { key: 'update.notified', value: latest }, update: { value: latest } });
     return latest;
   } catch {
@@ -190,6 +190,6 @@ export async function notifyBackupFailed(error: string) {
     if (admins.length) await prisma.notification.createMany({ data: admins.map((userId) => ({ userId, type: 'backup.failed', data, link: '/settings/database' })) });
     alertExternally({ kind: 'system', userIds: admins, subject: 'Automatic backup failed', text: `Automatic backup failed: ${error.slice(0, 300)}`, link: '/settings/database' });
   } catch (err) {
-    console.error('[formcraft] backup failure notification failed', err);
+    console.error('[gatherly] backup failure notification failed', err);
   }
 }

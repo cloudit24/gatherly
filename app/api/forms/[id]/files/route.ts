@@ -51,7 +51,7 @@ export async function POST(req: Request, { params }: Ctx) {
     if ('error' in result) return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
     return NextResponse.json(result, { status: 201 });
   } catch (e) {
-    console.error('[formcraft] response file upload failed', e);
+    console.error('[gatherly] response file upload failed', e);
     return NextResponse.json({ error: 'Could not save the file. Please try again.' }, { status: 500 });
   }
 }

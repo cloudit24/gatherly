@@ -74,7 +74,7 @@ export async function POST(req: Request) {
       const secret = user.totpPendingSecret ?? newTotpSecret();
       if (!user.totpPendingSecret) await prisma.user.update({ where: { id: user.id }, data: { totpPendingSecret: secret } });
       const { app } = await getSettings();
-      const uri = otpauthUri(app.name || 'FormCraft', user.email || user.username, secret);
+      const uri = otpauthUri(app.name || 'Gatherly', user.email || user.username, secret);
       const qr = await QRCode.toDataURL(uri, { margin: 1, width: 220, errorCorrectionLevel: 'M' });
       return NextResponse.json({ secret, uri, qr });
     }

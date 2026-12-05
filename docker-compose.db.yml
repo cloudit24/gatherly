@@ -1,4 +1,4 @@
-# Overlay: bundled PostgreSQL container for FormCraft.
+# Overlay: bundled PostgreSQL container for Gatherly.
 # Selected by the installer ("Install a PostgreSQL database for me"), or manually:
 #   docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build
 # Requires FC_DB_PROVIDER=postgresql, FC_DATABASE_URL and POSTGRES_* in .env.
@@ -6,14 +6,14 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: formcraft-db
+    container_name: gatherly-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-formcraft}
+      POSTGRES_USER: ${POSTGRES_USER:-gatherly}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (the installer generates one)}
-      POSTGRES_DB: ${POSTGRES_DB:-formcraft}
+      POSTGRES_DB: ${POSTGRES_DB:-gatherly}
     volumes:
-      - formcraft-db:/var/lib/postgresql/data
+      - gatherly-db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -23,7 +23,7 @@ services:
     # ports:
     #   - "5432:5432"
 
-  formcraft:
+  gatherly:
     depends_on:
       db:
         condition: service_healthy
@@ -32,7 +32,7 @@ services:
   # Open http://localhost:${ADMINER_PORT:-8080} · System: PostgreSQL · Server: db
   adminer:
     image: adminer:4
-    container_name: formcraft-adminer
+    container_name: gatherly-adminer
     profiles: ["tools"]
     restart: unless-stopped
     depends_on:
@@ -43,5 +43,5 @@ services:
       ADMINER_DEFAULT_SERVER: db
 
 volumes:
-  formcraft-db:
-    name: formcraft-db
+  gatherly-db:
+    name: gatherly-db

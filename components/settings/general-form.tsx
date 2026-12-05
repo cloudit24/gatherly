@@ -121,7 +121,7 @@ export function GeneralSettingsForm({ initial }: { initial: AppSettings }) {
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 shadow-card ring-1 ring-slate-200">
               <Logo className="h-6 w-6" src={s.logoUrl || undefined} />
-              <span className="text-sm font-bold text-slate-900">{s.name || 'FormCraft'}</span>
+              <span className="text-sm font-bold text-slate-900">{s.name || 'Gatherly'}</span>
             </div>
             <Button variant="primary">{t('Primary button')}</Button>
             <span className="chip bg-brand-50 text-brand-700 ring-brand-200">{t('Badge')}</span>

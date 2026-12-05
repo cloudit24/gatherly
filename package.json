@@ -1,8 +1,8 @@
 {
-  "name": "formcraft",
-  "version": "1.1.5",
+  "name": "gatherly",
+  "version": "0.1.0",
   "private": true,
-  "description": "The developer-first, self-hosted form builder.",
+  "description": "Self-hosted invitations and RSVPs for meetings, parties and weddings.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

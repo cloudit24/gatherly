@@ -163,7 +163,7 @@ export async function sendConfirmation(input: ConfirmInput) {
       })
         .then((data) => ({ data, fileName: reportFileName(form.title, 'pdf', true), mimetype: REPORT_MIME.pdf }))
         .catch((e) => {
-          console.error('[formcraft] confirmation pdf failed', e);
+          console.error('[gatherly] confirmation pdf failed', e);
           return undefined;
         }));
 
@@ -206,7 +206,7 @@ export async function sendConfirmation(input: ConfirmInput) {
     }
     await Promise.all(jobs);
   } catch (err) {
-    console.error('[formcraft] confirmation error', err);
+    console.error('[gatherly] confirmation error', err);
   }
   return result;
 }
@@ -281,7 +281,7 @@ async function digestTick() {
       await sendDigest(form, schema.fields, schema.settings, since, now);
     }
   } catch (err) {
-    console.error('[formcraft] daily alert summary', err instanceof Error ? err.message : err);
+    console.error('[gatherly] daily alert summary', err instanceof Error ? err.message : err);
   } finally {
     running = false;
   }

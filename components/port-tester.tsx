@@ -74,15 +74,15 @@ export function PortTester({
       );
 
       if (p.listening) {
-        out.push({ state: 'pass', label: t('FormCraft is listening on this port') });
+        out.push({ state: 'pass', label: t('Gatherly is listening on this port') });
       } else if (p.bindable === false) {
         out.push({
           state: 'fail',
           label: t('Free on the server'),
-          detail: isCurrent && p.bindError ? t('FormCraft couldn’t open it — {reason}', { reason: bindHint(t, p.bindError) }) : t('another program on the server is already using it'),
+          detail: isCurrent && p.bindError ? t('Gatherly couldn’t open it — {reason}', { reason: bindHint(t, p.bindError) }) : t('another program on the server is already using it'),
         });
       } else if (p.bindable) {
-        out.push({ state: 'pass', label: t('Free on the server'), detail: isCurrent ? t('but FormCraft is not serving it yet') : t('nothing else is using it') });
+        out.push({ state: 'pass', label: t('Free on the server'), detail: isCurrent ? t('but Gatherly is not serving it yet') : t('nothing else is using it') });
       }
 
       if (p.http) {

@@ -15,7 +15,7 @@ let seeding: Promise<void> | null = null;
 export function ensureSeeded(): Promise<void> {
   if (process.env.SEED_DEMO_DATA === 'false') return Promise.resolve();
   seeding ??= seed().catch((err) => {
-    console.error('[formcraft] demo seed failed', err);
+    console.error('[gatherly] demo seed failed', err);
     seeding = null;
   });
   return seeding;
@@ -72,7 +72,7 @@ async function seed() {
 
   await prisma.appMeta.create({ data: { key: SEED_KEY, value: new Date().toISOString() } });
   await syncPortListeners();
-  console.log('[formcraft] seeded demo forms');
+  console.log('[gatherly] seeded demo forms');
 }
 
 const FIRST = ['Ava', 'Liam', 'Noah', 'Mia', 'Omar', 'Sofia', 'Yuki', 'Lucas', 'Zara', 'Ethan', 'Layla', 'Mateo', 'Priya', 'Hana', 'Diego', 'Fatima', 'Leo', 'Chloe'];

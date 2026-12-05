@@ -1,11 +1,11 @@
 name: Build and publish Docker image
 
-# Builds the FormCraft image and pushes it to GitHub Container Registry (ghcr.io)
+# Builds the Gatherly image and pushes it to GitHub Container Registry (ghcr.io)
 # on every push to main and on version tags (v1.0.0 etc). Pull requests only build
 # and test — they never push.
 #
 # One image for SQLite and PostgreSQL — it picks the engine from DATABASE_URL on start:
-#   ghcr.io/shatheitguy/formcraft:latest   (also 1.2.3, 1.2, <sha>)
+#   ghcr.io/cloudit24/gatherly:latest   (also 1.2.3, 1.2, <sha>)
 # ":postgres" stays as an alias of the same image so older installs keep updating.
 #
 # Each architecture builds on its own native runner (no QEMU emulation, which crashed
@@ -31,7 +31,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: shatheitguy/formcraft
+  IMAGE_NAME: cloudit24/gatherly
 
 jobs:
   build:
@@ -86,17 +86,17 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           load: true
-          tags: formcraft:test
-          cache-from: type=gha,scope=formcraft-${{ env.ARCH }}
-          cache-to: type=gha,mode=max,scope=formcraft-${{ env.ARCH }}
+          tags: gatherly:test
+          cache-from: type=gha,scope=gatherly-${{ env.ARCH }}
+          cache-to: type=gha,mode=max,scope=gatherly-${{ env.ARCH }}
 
       - name: Smoke test (SQLite and PostgreSQL)
         run: |
           docker network create fc
-          docker run -d --name pg --network fc -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=formcraft postgres:16-alpine
-          docker run -d --name app-sqlite -p 3001:3000 formcraft:test
+          docker run -d --name pg --network fc -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=gatherly postgres:16-alpine
+          docker run -d --name app-sqlite -p 3001:3000 gatherly:test
           docker run -d --name app-pg --network fc -p 3002:3000 \
-            -e DATABASE_URL='postgresql://postgres:smoke@pg:5432/formcraft?schema=public' formcraft:test
+            -e DATABASE_URL='postgresql://postgres:smoke@pg:5432/gatherly?schema=public' gatherly:test
           for app in sqlite:3001 pg:3002; do
             name=app-${app%%:*}; port=${app##*:}; ok=0
             for i in $(seq 60); do
@@ -118,7 +118,7 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
           outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=formcraft-${{ env.ARCH }}
+          cache-from: type=gha,scope=gatherly-${{ env.ARCH }}
 
       - name: Export digest
         if: github.event_name != 'pull_request'

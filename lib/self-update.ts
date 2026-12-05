@@ -1,4 +1,4 @@
-// How this FormCraft was installed, and the one-click update for native (git checkout) installs.
+// How this Gatherly was installed, and the one-click update for native (git checkout) installs.
 // Docker installs update by pulling a new image, which the app can't do from inside its own container,
 // so for those the About page shows the exact command to run instead.
 import { spawn, spawnSync } from 'node:child_process';
@@ -77,7 +77,7 @@ export function updateLogTail(lines = 60) {
  * When pm2 / systemd supervises the server it then stops this server so it comes back on the new version.
  */
 export function startNativeUpdate(fromVersion: string, toVersion: string | null): { ok: true } | { ok: false; error: string } {
-  if (installKind() !== 'git') return { ok: false, error: 'One-click update needs FormCraft installed from a git checkout.' };
+  if (installKind() !== 'git') return { ok: false, error: 'One-click update needs Gatherly installed from a git checkout.' };
   const gi = gitInfo();
   if (!gi?.available) return { ok: false, error: 'git isn’t available on this server.' };
   if (gi.localChanges) return { ok: false, error: 'This checkout has local code changes, so it can’t update automatically. Commit or discard them first.' };

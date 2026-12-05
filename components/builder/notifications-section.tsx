@@ -66,7 +66,7 @@ export function NotificationsSection({
       {open && (
         <div className="space-y-3">
           <p className="text-xs text-slate-500">
-            {t('Team members choose their own alerts in My profile → Notifications. Use this for people outside FormCraft and for respondents.')}{' '}
+            {t('Team members choose their own alerts in My profile → Notifications. Use this for people outside Gatherly and for respondents.')}{' '}
             <Link href="/settings/profile" className="font-medium text-brand-700 hover:underline">
               {t('My profile')}
             </Link>
@@ -129,7 +129,7 @@ function AlertsGroup({ fields, settings, onSettings, status }: { fields: FormFie
   const used = new Set(alerts.map((a) => a.channel));
 
   return (
-    <Group icon={<Users className="h-4 w-4" />} title={t('Alerts for this form')} text={t('Send new responses to people who don’t have a FormCraft account.')}>
+    <Group icon={<Users className="h-4 w-4" />} title={t('Alerts for this form')} text={t('Send new responses to people who don’t have a Gatherly account.')}>
       {alerts.map((r, i) => {
         const bad = r.to.trim() !== '' && !recipientLooksValid(r.channel, r.to);
         return (

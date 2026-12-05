@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       await syncPortListeners();
       return NextResponse.json({ ok: true, ...result });
     } catch (e) {
-      console.error('[formcraft] restore failed', e);
+      console.error('[gatherly] restore failed', e);
       return NextResponse.json({ error: `Restore failed and was rolled back: ${e instanceof Error ? e.message.split('\n').slice(-1)[0] : e}` }, { status: 500 });
     }
   }

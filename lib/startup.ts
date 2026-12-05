@@ -15,9 +15,9 @@ export async function startup() {
     startFormAlertDigests();
     startTrashPurge();
     // WhatsApp linked in Settings → Notifications: connect again.
-    import('./whatsapp').then((m) => m.waResume()).catch((e) => console.error('[formcraft] whatsapp', e?.message || e));
+    import('./whatsapp').then((m) => m.waResume()).catch((e) => console.error('[gatherly] whatsapp', e?.message || e));
   } catch (err) {
     // The schema may not exist yet on the very first boot of a dev checkout.
-    console.error('[formcraft] startup link sync skipped:', err instanceof Error ? err.message : err);
+    console.error('[gatherly] startup link sync skipped:', err instanceof Error ? err.message : err);
   }
 }

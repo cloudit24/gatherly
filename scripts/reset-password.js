@@ -1,6 +1,6 @@
 // Resets a user's password and signs them out everywhere — for when no admin can sign in.
 // Usage: node scripts/reset-password.js <username-or-email> <new-password> [--disable-2fa]
-// In Docker:  docker exec -it formcraft reset-password <username-or-email> <new-password> [--disable-2fa]
+// In Docker:  docker exec -it gatherly reset-password <username-or-email> <new-password> [--disable-2fa]
 const crypto = require('crypto');
 const { PrismaClient } = require('@prisma/client');
 

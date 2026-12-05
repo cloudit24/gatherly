@@ -75,8 +75,8 @@ export type SettingsSection = keyof AllSettings;
 
 export const DEFAULT_SETTINGS: AllSettings = {
   app: {
-    name: 'FormCraft',
-    tagline: 'The developer-first, self-hosted form builder.',
+    name: 'Gatherly',
+    tagline: 'Invitations and RSVPs you host yourself.',
     accent: 'wine',
     logoUrl: '',
     publicUrl: '',

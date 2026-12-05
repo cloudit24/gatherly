@@ -106,11 +106,11 @@ export function parseBackup(buf: Buffer): BackupFile {
   try {
     json = JSON.parse(gunzipSync(buf).toString('utf8'));
   } catch {
-    throw new Error('This is not a FormCraft backup file (could not decompress it).');
+    throw new Error('This is not a Gatherly backup file (could not decompress it).');
   }
   const b = json as Partial<BackupFile>;
-  if (b.format !== BACKUP_FORMAT) throw new Error('This is not a FormCraft system backup.');
-  if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) throw new Error('This backup was made by a newer FormCraft version — update FormCraft first.');
+  if (b.format !== BACKUP_FORMAT) throw new Error('This is not a Gatherly system backup.');
+  if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) throw new Error('This backup was made by a newer Gatherly version — update Gatherly first.');
   if (!b.tables || typeof b.tables !== 'object') throw new Error('The backup is missing its data.');
   for (const t of Object.keys(TABLES) as Table[]) if (!Array.isArray(b.tables[t] ?? [])) throw new Error(`The backup's ${t} data is invalid.`);
   return b as BackupFile;

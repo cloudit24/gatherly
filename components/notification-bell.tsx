@@ -102,7 +102,7 @@ export function NotificationBell() {
       case 'submission':
         return v.n === 1 ? t('New response on “{form}”', v) : t('{n} new responses on “{form}”', v);
       case 'update.available':
-        return t('FormCraft {version} is available — you’re on {current}', v);
+        return t('Gatherly {version} is available — you’re on {current}', v);
       case 'backup.failed':
         return t('Automatic backup failed: {error}', { error: n.data.error ?? '' });
     }
@@ -143,7 +143,7 @@ export function NotificationBell() {
 
           {feed?.update && (
             <a
-              href="https://github.com/shatheitguy/formcraft/commits/main"
+              href="https://github.com/cloudit24/gatherly/commits/main"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 border-b border-slate-100 bg-violet-50/60 px-4 py-3 hover:bg-violet-50"

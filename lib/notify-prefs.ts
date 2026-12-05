@@ -18,7 +18,7 @@ export interface ForcedNotify {
 export const EVENT_INFO: Record<NotifyEvent, { label: string; text: string }> = {
   submission: { label: 'New responses', text: 'When a form you follow gets a response.' },
   form: { label: 'Form changes', text: 'Forms published, moved to draft, created or deleted.' },
-  system: { label: 'System alerts', text: 'A new FormCraft version, or an automatic backup that failed.' },
+  system: { label: 'System alerts', text: 'A new Gatherly version, or an automatic backup that failed.' },
 };
 
 export const CHANNEL_LABEL: Record<NotifyChannel, string> = { email: 'Email', telegram: 'Telegram', whatsapp: 'WhatsApp' };

@@ -1,5 +1,5 @@
 // WhatsApp linked to this server (Settings → Notifications → WhatsApp): an admin scans a QR with the
-// workspace's WhatsApp (Linked devices), then FormCraft can send response alerts and PDF / Excel reports.
+// workspace's WhatsApp (Linked devices), then Gatherly can send response alerts and PDF / Excel reports.
 // It works like WhatsApp Web (the Baileys library). WhatsApp does not officially allow this: a number that
 // sends a lot can get blocked, so messages go out one at a time, a few seconds apart.
 import fs from 'node:fs';
@@ -87,7 +87,7 @@ export async function waStart() {
         st.tries = 0;
         st.error = null;
         st.me = String(sock.user?.id || '').split(':')[0].split('@')[0] || null;
-        console.log('[formcraft] whatsapp linked', st.me ? `+${st.me}` : '');
+        console.log('[gatherly] whatsapp linked', st.me ? `+${st.me}` : '');
       }
       if (u.connection === 'close') {
         const code = Number(u.lastDisconnect?.error?.output?.statusCode) || 0;
@@ -100,7 +100,7 @@ export async function waStart() {
           st.me = null;
           st.want = false;
           st.error = 'logged_out';
-          console.log('[formcraft] whatsapp unlinked from the phone');
+          console.log('[gatherly] whatsapp unlinked from the phone');
           return;
         }
         // A dropped connection reconnects (slower each time); an unscanned QR gives up after a while.
@@ -114,7 +114,7 @@ export async function waStart() {
     st.sock = null;
     st.status = 'off';
     st.error = String(e?.message || e).slice(0, 200);
-    console.error('[formcraft] whatsapp', st.error);
+    console.error('[gatherly] whatsapp', st.error);
   }
 }
 
@@ -186,7 +186,7 @@ export function waSend(num: string, text: string, doc?: WaDocument): Promise<WaR
       await new Promise((res) => setTimeout(res, 3000));
       return 'ok';
     } catch (e: any) {
-      console.error('[formcraft] whatsapp send', e?.message || e);
+      console.error('[gatherly] whatsapp send', e?.message || e);
       return 'failed';
     }
   });

@@ -5,7 +5,7 @@
 # can't add port mappings to a running container.
 
 services:
-  formcraft:
+  gatherly:
     ports:
       - "${FC_FORM_PORTS:-4001-4050}:${FC_FORM_PORTS:-4001-4050}"
     environment:

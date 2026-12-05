@@ -36,8 +36,8 @@ export interface BackupState {
 }
 
 // Only names we write ourselves are ever listed, downloaded, restored or deleted.
-const AUTO_RE = /^formcraft-auto-\d{4}-\d{2}-\d{2}_\d{6}\.fcbackup$/;
-const MANUAL_RE = /^formcraft-manual-\d{4}-\d{2}-\d{2}_\d{6}\.fcbackup$/;
+const AUTO_RE = /^gatherly-auto-\d{4}-\d{2}-\d{2}_\d{6}\.fcbackup$/;
+const MANUAL_RE = /^gatherly-manual-\d{4}-\d{2}-\d{2}_\d{6}\.fcbackup$/;
 const SNAPSHOT_RE = /^pre-restore-[0-9TZ-]+\.fcbackup$/;
 const STATE_FILE = path.join(BACKUP_DIR, 'auto-backup-state.json');
 const RETRY_AFTER_FAILURE = 30 * 60_000;
@@ -116,18 +116,18 @@ export function runBackup(kind: 'auto' | 'manual' = 'auto'): Promise<BackupState
       const cfg = (await getSettings()).backup;
       const { buffer, counts } = await createSystemBackup({ includeUploads: cfg.includeUploads });
       await fs.mkdir(BACKUP_DIR, { recursive: true, mode: 0o700 });
-      const name = `formcraft-${kind}-${stamp(started)}.fcbackup`;
+      const name = `gatherly-${kind}-${stamp(started)}.fcbackup`;
       const tmp = path.join(BACKUP_DIR, `.${name}.tmp`);
       // Backups hold password hashes and two-factor secrets: readable by the server's user only.
       await fs.writeFile(tmp, buffer, { mode: 0o600 });
       await fs.rename(tmp, path.join(BACKUP_DIR, name));
       result = { ok: true, at: started.toISOString(), file: name, size: buffer.length, forms: counts.form, submissions: counts.submission };
       if (kind === 'auto') await prune(cfg.keep);
-      console.log(`[formcraft] backup written: ${name} (${counts.form} forms, ${counts.submission} responses)`);
+      console.log(`[gatherly] backup written: ${name} (${counts.form} forms, ${counts.submission} responses)`);
     } catch (e) {
       const error = e instanceof Error ? e.message.split('\n').slice(-1)[0] : String(e);
       result = { ok: false, at: started.toISOString(), error };
-      console.error('[formcraft] backup failed:', e);
+      console.error('[gatherly] backup failed:', e);
       // One notice per failure streak, not one per retry.
       if (state.lastResult?.ok !== false) await notifyBackupFailed(error);
     }
@@ -138,7 +138,7 @@ export function runBackup(kind: 'auto' | 'manual' = 'auto'): Promise<BackupState
         lastResult: result,
       });
     } catch (e) {
-      console.error('[formcraft] could not save backup state:', e);
+      console.error('[gatherly] could not save backup state:', e);
     }
     return result;
   })().finally(() => {
@@ -185,7 +185,7 @@ async function tick() {
     const [settings, state] = await Promise.all([getSettings(), readState()]);
     if (isDue(settings.backup, state)) await runBackup('auto');
   } catch (e) {
-    console.error('[formcraft] backup scheduler:', e instanceof Error ? e.message : e);
+    console.error('[gatherly] backup scheduler:', e instanceof Error ? e.message : e);
   }
 }
 

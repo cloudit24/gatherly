@@ -37,7 +37,7 @@ function handler(formId: string): http.RequestListener {
     if (url.pathname === '/' || url.pathname === '') target = `/f/${formId}${url.search}`;
     else if (allowed(req.method ?? 'GET', url.pathname, formId)) target = url.pathname + url.search;
     else {
-      res.writeHead(404, { 'Content-Type': 'text/plain', 'x-formcraft-form': formId }).end('Not found');
+      res.writeHead(404, { 'Content-Type': 'text/plain', 'x-gatherly-form': formId }).end('Not found');
       return;
     }
 
@@ -51,18 +51,18 @@ function handler(formId: string): http.RequestListener {
           ...req.headers,
           'x-forwarded-host': (req.headers['x-forwarded-host'] as string) ?? req.headers.host ?? '',
           'x-forwarded-proto': (req.headers['x-forwarded-proto'] as string) ?? 'http',
-          'x-formcraft-port': String(req.socket.localPort ?? ''),
+          'x-gatherly-port': String(req.socket.localPort ?? ''),
         },
       },
       (up) => {
         // Identifies which form this port serves (used by the port test).
-        res.writeHead(up.statusCode ?? 502, { ...up.headers, 'x-formcraft-form': formId });
+        res.writeHead(up.statusCode ?? 502, { ...up.headers, 'x-gatherly-form': formId });
         up.pipe(res);
       },
     );
     upstream.on('error', () => {
       if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'text/plain' });
-      res.end('FormCraft is starting up — try again in a moment.');
+      res.end('Gatherly is starting up — try again in a moment.');
     });
     req.pipe(upstream);
   };
@@ -71,7 +71,7 @@ function handler(formId: string): http.RequestListener {
 function start(port: number, formId: string) {
   const server = http.createServer(handler(formId));
   server.on('error', (err: NodeJS.ErrnoException) => {
-    console.error(`[formcraft] could not listen on port ${port} for form ${formId}: ${err.code ?? err.message}`);
+    console.error(`[gatherly] could not listen on port ${port} for form ${formId}: ${err.code ?? err.message}`);
     bindErrors.set(port, err.code ?? err.message);
     listeners.delete(port);
   });
@@ -98,7 +98,7 @@ async function sync() {
 
 /** Starts/stops listeners to match the database. Safe to call often; calls are serialized. */
 export function syncPortListeners() {
-  g.__fcPortSync = (g.__fcPortSync ?? Promise.resolve()).then(sync).catch((e) => console.error('[formcraft] port sync failed', e));
+  g.__fcPortSync = (g.__fcPortSync ?? Promise.resolve()).then(sync).catch((e) => console.error('[gatherly] port sync failed', e));
   return g.__fcPortSync;
 }
 
@@ -123,7 +123,7 @@ function fetchLocal(port: number): Promise<{ ok: boolean; status?: number; formI
   return new Promise((resolve) => {
     const req = http.get({ host: '127.0.0.1', port, path: '/', timeout: 4000 }, (res) => {
       res.resume();
-      resolve({ ok: (res.statusCode ?? 0) < 500, status: res.statusCode, formId: res.headers['x-formcraft-form'] as string | undefined, ms: Date.now() - started });
+      resolve({ ok: (res.statusCode ?? 0) < 500, status: res.statusCode, formId: res.headers['x-gatherly-form'] as string | undefined, ms: Date.now() - started });
     });
     req.on('timeout', () => req.destroy(new Error('timed out')));
     req.on('error', (e: NodeJS.ErrnoException) => resolve({ ok: false, ms: Date.now() - started, error: e.code ?? e.message }));
@@ -152,7 +152,7 @@ export async function probePort(port: number, formId: string): Promise<PortProbe
   const other = await prisma.form.findFirst({ where: { port, NOT: { id: formId } }, select: { id: true, title: true } });
   const mine = listeners.get(port);
   const listening = mine?.formId === formId;
-  // Our own listeners occupy their port, so only test binding for ports FormCraft isn't serving.
+  // Our own listeners occupy their port, so only test binding for ports Gatherly isn't serving.
   const bindable = mine ? null : await isPortBindable(port);
   const res = listening ? await fetchLocal(port) : null;
   return {

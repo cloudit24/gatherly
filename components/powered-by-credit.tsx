@@ -5,7 +5,7 @@ const linkCls = 'font-semibold text-slate-700 underline-offset-2 transition hove
 
 /**
  * Footer credit used on app pages and public forms: the workspace's own optional branding,
- * followed by the fixed "Powered by Sha The IT Guy" credit (not configurable).
+ * followed by the fixed "Powered by Gatherly" credit (not configurable).
  */
 export function PoweredByCredit({
   label,
@@ -44,7 +44,7 @@ export function PoweredByCredit({
         </>
       )}
       <span className="inline-flex items-center gap-1.5 text-slate-400">
-        {/* Always the FormCraft mark: the credit is fixed and never shows the workspace logo. Kept quieter than the workspace's own name. */}
+        {/* Always the Gatherly mark: the credit is fixed and never shows the workspace logo. Kept quieter than the workspace's own name. */}
         <Logo className="h-4 w-4 opacity-80" />
         <span>{label}</span>
         <a href={POWERED_BY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-500 underline-offset-2 transition hover:text-brand-600 hover:underline">

@@ -1,6 +1,6 @@
-# FormCraft installer for Windows (PowerShell 5.1+) — interactive Docker setup.
+# Gatherly installer for Windows (PowerShell 5.1+) — interactive Docker setup.
 #
-#   One-liner:  irm https://raw.githubusercontent.com/shatheitguy/formcraft/main/install.ps1 | iex
+#   One-liner:  irm https://raw.githubusercontent.com/cloudit24/gatherly/main/install.ps1 | iex
 #   From repo:  .\install.ps1            (add -Yes to accept all defaults, -DryRun to only write .env)
 #
 # Asks which database to use (bundled PostgreSQL, your own PostgreSQL, or embedded SQLite),
@@ -11,9 +11,9 @@ $ErrorActionPreference = 'Stop'
 # Works both as a file (.\install.ps1 -Yes) and via `irm | iex` (set $env:FC_YES=1 / $env:FC_DRY_RUN=1).
 $AssumeYes = ($args -contains '-Yes') -or ($env:FC_YES -eq '1')
 $DryRun = ($args -contains '-DryRun') -or ($env:FC_DRY_RUN -eq '1')
-$RawUrl = if ($env:FORMCRAFT_RAW) { $env:FORMCRAFT_RAW } else { 'https://raw.githubusercontent.com/shatheitguy/formcraft/main' }
-$Image = 'ghcr.io/shatheitguy/formcraft'
-$InstallDir = if ($env:FORMCRAFT_DIR) { $env:FORMCRAFT_DIR } else { 'formcraft' }
+$RawUrl = if ($env:GATHERLY_RAW) { $env:GATHERLY_RAW } else { 'https://raw.githubusercontent.com/cloudit24/gatherly/main' }
+$Image = 'ghcr.io/cloudit24/gatherly'
+$InstallDir = if ($env:GATHERLY_DIR) { $env:GATHERLY_DIR } else { 'gatherly' }
 
 function Info($m) { Write-Host "> $m" -ForegroundColor Cyan }
 function Ok($m) { Write-Host "OK $m" -ForegroundColor Green }
@@ -53,8 +53,8 @@ function ValidPort($p) { return ($p -match '^\d+$') -and [int]$p -ge 1 -and [int
 
 function Show-PoweredBy {
   Write-Host '  Powered by ' -NoNewline -ForegroundColor DarkGray
-  Write-Host 'Sha The IT Guy' -NoNewline -ForegroundColor Red
-  Write-Host ' - https://shatheitguy.in/' -ForegroundColor DarkGray
+  Write-Host 'Gatherly' -NoNewline -ForegroundColor Red
+  Write-Host ' - https://github.com/cloudit24/gatherly' -ForegroundColor DarkGray
 }
 function Show-Banner {
   $tag = 'The self-hosted form builder - Docker setup'
@@ -71,7 +71,7 @@ function Show-Banner {
   $wide = $false
   try { $wide = -not [Console]::IsOutputRedirected -and [Console]::WindowWidth -ge 80 } catch {}
   if (-not $wide) {
-    Write-Host ""; Write-Host "  FormCraft installer" -ForegroundColor White
+    Write-Host ""; Write-Host "  Gatherly installer" -ForegroundColor White
     Write-Host "  $tag" -ForegroundColor DarkGray; Show-PoweredBy; Write-Host ""; return
   }
   $shades = 'Red', 'Red', 'Red', 'DarkRed', 'DarkRed', 'DarkRed'   # wine red, light to dark
@@ -103,13 +103,13 @@ if (-not $DryRun) {
 }
 
 # ---------- get the source ----------
-if ((Test-Path docker-compose.yml) -and (Test-Path Dockerfile) -and (Select-String -Path docker-compose.yml -Pattern formcraft -Quiet)) {
-  Ok "Using FormCraft in $(Get-Location)"
+if ((Test-Path docker-compose.yml) -and (Test-Path Dockerfile) -and (Select-String -Path docker-compose.yml -Pattern gatherly -Quiet)) {
+  Ok "Using Gatherly in $(Get-Location)"
 } elseif (Test-Path (Join-Path $InstallDir 'docker-compose.yml')) {
   Set-Location $InstallDir; Ok "Using existing $(Get-Location)"
 } else {
   # Only the compose files are needed: the app itself comes from the published image.
-  Info "Downloading FormCraft into .\$InstallDir"
+  Info "Downloading Gatherly into .\$InstallDir"
   New-Item -ItemType Directory -Force $InstallDir | Out-Null
   Set-Location $InstallDir
   foreach ($f in 'docker-compose.yml', 'docker-compose.db.yml', 'docker-compose.ports.yml') {
@@ -122,17 +122,17 @@ if ((Test-Path .env) -and (Select-String -Path .env -Pattern '^FC_DB_PROVIDER=' 
   Warn "An existing configuration was found in .env."
   if (-not (YesNo "Reconfigure it? (No just rebuilds and restarts with the current settings)" 'n')) {
     if ($DryRun) { return }
-    Info "Updating and starting FormCraft with the existing configuration..."
+    Info "Updating and starting Gatherly with the existing configuration..."
     & docker compose pull
-    if ($LASTEXITCODE -ne 0) { Warn "Couldn't download the FormCraft image - it may still be publishing. Try again in a few minutes: docker compose pull; docker compose up -d"; return }
+    if ($LASTEXITCODE -ne 0) { Warn "Couldn't download the Gatherly image - it may still be publishing. Try again in a few minutes: docker compose pull; docker compose up -d"; return }
     & docker compose up -d
     if ($LASTEXITCODE -ne 0) { Die 'docker compose failed - see the output above.' }
-    Ok 'FormCraft is up to date and running.'; return
+    Ok 'Gatherly is up to date and running.'; return
   }
 }
 
 # ---------- database ----------
-$dbChoice = Choose "Which database should FormCraft use?" '1' @(
+$dbChoice = Choose "Which database should Gatherly use?" '1' @(
   'Install a PostgreSQL database for me (separate container - recommended)',
   'Use my own PostgreSQL server (enter host and credentials)',
   'Embedded SQLite (single container, simplest - fine for small teams)')
@@ -141,9 +141,9 @@ $pgUser = ''; $pgPass = ''; $pgDb = ''; $adminer = $false; $dbLabel = ''
 switch ($dbChoice) {
   1 {
     $provider = 'postgresql'
-    Write-Host "`nNew PostgreSQL database (runs in the formcraft-db container)" -ForegroundColor White
-    $pgDb = Ask 'Database name' 'formcraft'
-    $pgUser = Ask 'Database user' 'formcraft'
+    Write-Host "`nNew PostgreSQL database (runs in the gatherly-db container)" -ForegroundColor White
+    $pgDb = Ask 'Database name' 'gatherly'
+    $pgUser = Ask 'Database user' 'gatherly'
     if ("$pgDb$pgUser" -notmatch '^[A-Za-z0-9_]+$') { Die 'Database name and user may only contain letters, numbers and underscores.' }
     while ($true) {
       $pgPass = AskSecret 'Database password (leave empty to generate a strong one)'
@@ -163,8 +163,8 @@ switch ($dbChoice) {
     while ($true) {
       $xHost = Ask 'Host' 'host.docker.internal'
       $xPort = Ask 'Port' '5432'; if (-not (ValidPort $xPort)) { Warn 'Invalid port.'; continue }
-      $xDb = Ask 'Database name' 'formcraft'
-      $xUser = Ask 'User' 'formcraft'
+      $xDb = Ask 'Database name' 'gatherly'
+      $xUser = Ask 'User' 'gatherly'
       $xPass = AskSecret 'Password'
       $xSsl = Ask 'SSL mode (disable / require)' 'disable'
       $dbUrl = "postgresql://$(Enc $xUser):$(Enc $xPass)@${xHost}:${xPort}/$(Enc $xDb)?schema=public"
@@ -182,15 +182,15 @@ switch ($dbChoice) {
   }
   3 {
     $provider = 'sqlite'
-    $dbUrl = 'file:/app/data/formcraft.db'
+    $dbUrl = 'file:/app/data/gatherly.db'
     $dbLabel = 'Embedded SQLite'
-    Ok 'SQLite file will be stored in the formcraft-data volume'
+    Ok 'SQLite file will be stored in the gatherly-data volume'
   }
 }
 
 # ---------- ports & options ----------
 Write-Host "`nNetwork" -ForegroundColor White
-while ($true) { $fcPort = Ask 'Port for the FormCraft dashboard' '3000'; if (ValidPort $fcPort) { break }; Warn 'Invalid port.' }
+while ($true) { $fcPort = Ask 'Port for the Gatherly dashboard' '3000'; if (ValidPort $fcPort) { break }; Warn 'Invalid port.' }
 
 $formPorts = ''
 if (YesNo 'Give every form its own dedicated port (for Cloudflare Tunnel / reverse proxies)?' 'y') {
@@ -217,16 +217,16 @@ Write-Host "  Form ports  $(if ($formPorts) { $formPorts } else { 'disabled' })"
 Write-Host "  Demo data   $seed"
 if ($adminer) { Write-Host '  Adminer     http://localhost:8080' }
 Write-Host ''
-if (-not (YesNo 'Write this configuration and start FormCraft?' 'y')) { Die 'Installation aborted - nothing was changed.' }
+if (-not (YesNo 'Write this configuration and start Gatherly?' 'y')) { Die 'Installation aborted - nothing was changed.' }
 
 # ---------- write .env ----------
 $keep = @()
 if (Test-Path .env) {
   Copy-Item .env ".env.bak.$(Get-Date -Format yyyyMMddHHmmss)"
-  $keep = Get-Content .env | Where-Object { $_ -notmatch '^(# FormCraft installer|FC_|POSTGRES_|COMPOSE_FILE=|COMPOSE_PATH_SEPARATOR=|COMPOSE_PROFILES=)' }
+  $keep = Get-Content .env | Where-Object { $_ -notmatch '^(# Gatherly installer|FC_|POSTGRES_|COMPOSE_FILE=|COMPOSE_PATH_SEPARATOR=|COMPOSE_PROFILES=)' }
 }
 $lines = @($keep) + @(
-  "# FormCraft installer - $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')). Re-run install.ps1 to change.",
+  "# Gatherly installer - $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')). Re-run install.ps1 to change.",
   "COMPOSE_FILE=$($files -join ';')",
   'COMPOSE_PATH_SEPARATOR=;'
 )
@@ -247,10 +247,10 @@ Ok "Saved configuration to $(Join-Path (Get-Location) '.env')"
 if ($DryRun) { Warn 'Dry run - not starting Docker.'; return }
 
 # ---------- start ----------
-Info "Pulling $Image and starting FormCraft..."
+Info "Pulling $Image and starting Gatherly..."
 & docker compose pull
 if ($LASTEXITCODE -ne 0) {
-  Warn "Couldn't download the FormCraft image ($Image)."
+  Warn "Couldn't download the Gatherly image ($Image)."
   Write-Host '  This usually means the image is still being published or the registry is unreachable.'
   Write-Host "  Your settings are saved - once the image is available, run:`n"
   Write-Host "    cd `"$(Get-Location)`"; docker compose pull; docker compose up -d`n" -ForegroundColor White
@@ -259,15 +259,15 @@ if ($LASTEXITCODE -ne 0) {
 & docker compose up -d
 if ($LASTEXITCODE -ne 0) { Die 'docker compose failed - see the output above.' }
 
-Info 'Waiting for FormCraft to become healthy...'
+Info 'Waiting for Gatherly to become healthy...'
 for ($i = 0; $i -lt 90; $i++) {
   try {
     Invoke-WebRequest "http://localhost:$fcPort/api/health" -UseBasicParsing -TimeoutSec 3 | Out-Null
-    Write-Host "`nFormCraft is running!`n" -ForegroundColor Green
+    Write-Host "`nGatherly is running!`n" -ForegroundColor Green
     Write-Host "  Open http://localhost:$fcPort and create your admin account."
     Write-Host "  Settings and database credentials are in $(Join-Path (Get-Location) '.env')"
     Write-Host "  Logs: docker compose logs -f   Stop: docker compose down   Reconfigure: .\install.ps1`n"
     return
   } catch { Start-Sleep -Seconds 2 }
 }
-Warn "FormCraft didn't report healthy within 3 minutes. Check the logs with: docker compose logs -f formcraft"
+Warn "Gatherly didn't report healthy within 3 minutes. Check the logs with: docker compose logs -f gatherly"

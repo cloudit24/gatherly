@@ -1,8 +1,8 @@
-# FormCraft — base service.
+# Gatherly — base service.
 #
 # Easiest: run the installer, which asks which database to use and writes .env:
-#   curl -fsSL https://raw.githubusercontent.com/shatheitguy/formcraft/main/install.sh | bash
-#   irm https://raw.githubusercontent.com/shatheitguy/formcraft/main/install.ps1 | iex
+#   curl -fsSL https://raw.githubusercontent.com/cloudit24/gatherly/main/install.sh | bash
+#   irm https://raw.githubusercontent.com/cloudit24/gatherly/main/install.ps1 | iex
 #
 # Without the installer this starts a single container with an embedded SQLite database:
 #   docker compose up -d
@@ -15,32 +15,32 @@
 # Keep this folder's .env with these files — together they are your configuration.
 
 services:
-  formcraft:
+  gatherly:
     # Published image — one image for SQLite and PostgreSQL (picked from DATABASE_URL).
     # Pin a release with FC_IMAGE_TAG=1.0.0. To build from a source checkout instead,
     # comment `image:` out and uncomment `build:`.
-    image: ghcr.io/shatheitguy/formcraft:${FC_IMAGE_TAG:-latest}
+    image: ghcr.io/cloudit24/gatherly:${FC_IMAGE_TAG:-latest}
     # build:
     #   context: .
-    container_name: formcraft
+    container_name: gatherly
     restart: unless-stopped
     ports:
       - "${FC_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: ${FC_DATABASE_URL:-file:/app/data/formcraft.db}
+      DATABASE_URL: ${FC_DATABASE_URL:-file:/app/data/gatherly.db}
       SEED_DEMO_DATA: ${FC_SEED_DEMO:-true}
-      # Checks GitHub every 6 hours for a newer FormCraft and tells admins under the bell.
-      FC_UPDATE_CHECK: ${FC_UPDATE_CHECK:-true}
+      # Off by default (no outbound requests). Set true to check GitHub every 6 hours for a newer Gatherly.
+      FC_UPDATE_CHECK: ${FC_UPDATE_CHECK:-false}
       # Only docker-compose.ports.yml enables this, because it also publishes the ports.
       FORM_PORT_RANGE: ""
     volumes:
       # SQLite database (when used), uploaded logos / cover images and restore snapshots.
-      - formcraft-data:/app/data
+      - gatherly-data:/app/data
     extra_hosts:
       # Lets the container reach a database running on this machine via host.docker.internal.
       - "host.docker.internal:host-gateway"
 
 # Named explicitly so a different folder name doesn't create new, empty volumes.
 volumes:
-  formcraft-data:
-    name: formcraft-data
+  gatherly-data:
+    name: gatherly-data

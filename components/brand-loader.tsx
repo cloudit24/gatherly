@@ -4,7 +4,7 @@ import { useApp } from './app-context';
 import { useT } from './i18n';
 
 /**
- * The FormCraft mark, animated: the three form-field bars fill in one after another and the cursor dot blinks,
+ * The Gatherly mark, animated: the three form-field bars fill in one after another and the cursor dot blinks,
  * like a form being typed. Fixed colours, the same as the static mark (lib/logo-svg.ts).
  */
 export function AnimatedMark({ className = 'h-14 w-14' }: { className?: string }) {

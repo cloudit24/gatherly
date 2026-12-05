@@ -1,8 +1,8 @@
 /**
- * The FormCraft mark ("Colour bars"): a near-black tile with three form-field bars in green, sky and
+ * The Gatherly mark ("Colour bars"): a near-black tile with three form-field bars in green, sky and
  * amber and a white "cursor" dot — bold and readable from a 16px favicon up to the phone app icon.
  * It keeps fixed colours so it reads the same with every accent; the `LogoColors` argument is kept
- * for compatibility with older callers and is ignored. The master artwork is public/brand/formcraft-icon.svg.
+ * for compatibility with older callers and is ignored. The master artwork is public/brand/gatherly-icon.svg.
  */
 export interface LogoColors {
   light: string;

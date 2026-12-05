@@ -38,7 +38,7 @@ export async function PUT(req: Request) {
     const logoUrl = safeImageUrl(value.logoUrl);
     if (str(value.logoUrl) && !logoUrl) return NextResponse.json({ error: 'Logo must be an uploaded image or an http(s) URL.' }, { status: 400 });
     const next: AllSettings['app'] = {
-      name: str(value.name, 40) || 'FormCraft',
+      name: str(value.name, 40) || 'Gatherly',
       tagline: str(value.tagline, 120),
       accent: (ACCENT_KEYS.includes(value.accent) ? value.accent : 'wine') as AccentKey,
       logoUrl,

@@ -21,7 +21,7 @@ const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…'
 /* Every message starts with the workspace's name and, smaller underneath, its tagline (Settings → Customization). */
 async function brand() {
   const { app } = await getSettings();
-  return { name: app.name.trim() || 'FormCraft', tagline: app.tagline.trim() };
+  return { name: app.name.trim() || 'Gatherly', tagline: app.tagline.trim() };
 }
 const TAGLINE_SLOT = '<!--fc-tagline-->';
 
@@ -145,7 +145,7 @@ export async function notifySubmission({
       const subscribed = u.notifyAllForms || safeJson<string[]>(u.notifyFormIds, []).includes(formId);
       return hasAccess && subscribed && effectiveEvents(u).has('submission');
     });
-    // People outside FormCraft listed on the form (unless they get a daily summary instead).
+    // People outside Gatherly listed on the form (unless they get a daily summary instead).
     const extra = schema.settings.alertDelivery?.mode === 'daily' ? [] : (schema.settings.alerts ?? []).slice(0, MAX_ALERT_RECIPIENTS);
     if (!recipients.length && !extra.length) return;
 
@@ -183,7 +183,7 @@ export async function notifySubmission({
           })
             .then((data) => ({ data, fileName: reportFileName(form.title, format, true), mimetype: REPORT_MIME[format] }))
             .catch((e) => {
-              console.error('[formcraft] report build failed', e);
+              console.error('[gatherly] report build failed', e);
               return undefined;
             }),
         );
@@ -233,7 +233,7 @@ export async function notifySubmission({
     // Keep the delivery log bounded.
     await prisma.notificationLog.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } } });
   } catch (err) {
-    console.error('[formcraft] notification error', err);
+    console.error('[gatherly] notification error', err);
   }
 }
 
@@ -300,7 +300,7 @@ export async function sendEventAlerts({ kind, userIds, formId, subject, text, li
       }),
     );
   } catch (err) {
-    console.error('[formcraft] event alert error', err);
+    console.error('[gatherly] event alert error', err);
   }
 }
 

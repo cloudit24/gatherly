@@ -45,8 +45,8 @@ try {
     /* keep the expected version */
   }
   const restarts = supervisor === 'pm2' || supervisor === 'systemd';
-  write({ state: restarts ? 'done' : 'restart_needed', step: restarts ? 'Restarting' : 'Restart FormCraft to finish', to, finishedAt: new Date().toISOString() });
-  console.log(restarts ? '\n✓ Built. Restarting the server…' : '\n✓ Built. Restart FormCraft to run the new version.');
+  write({ state: restarts ? 'done' : 'restart_needed', step: restarts ? 'Restarting' : 'Restart Gatherly to finish', to, finishedAt: new Date().toISOString() });
+  console.log(restarts ? '\n✓ Built. Restarting the server…' : '\n✓ Built. Restart Gatherly to run the new version.');
   if (restarts && serverPid) {
     // pm2 / systemd (Restart=always) start it again on the new build.
     setTimeout(() => {

@@ -220,7 +220,7 @@ const g = globalThis as unknown as { __fcTrashTimer?: ReturnType<typeof setInter
 /** Empties expired Trash items every hour (once per process; first run shortly after boot). */
 export function startTrashPurge() {
   if (g.__fcTrashTimer) return;
-  const run = () => void purgeExpiredTrash().catch((e) => console.error('[formcraft] trash purge:', e instanceof Error ? e.message : e));
+  const run = () => void purgeExpiredTrash().catch((e) => console.error('[gatherly] trash purge:', e instanceof Error ? e.message : e));
   g.__fcTrashTimer = setInterval(run, 3_600_000);
   g.__fcTrashTimer.unref?.();
   setTimeout(run, 30_000).unref?.();

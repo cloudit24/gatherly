@@ -1,7 +1,7 @@
 'use client';
 
 // Settings → Notifications → WhatsApp: link the workspace's WhatsApp to this server by scanning a QR
-// (like WhatsApp Web), then send response alerts and PDF / Excel reports from FormCraft.
+// (like WhatsApp Web), then send response alerts and PDF / Excel reports from Gatherly.
 import { AlertTriangle, CheckCircle2, Link2, Send, Unlink } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useRouter } from 'next/navigation';
@@ -56,7 +56,7 @@ export function WhatsAppCard({ whatsapp: initial }: { whatsapp: RedactedSettings
   }, [wa?.status, wa?.qr]);
 
   async function act(action: 'link' | 'unlink') {
-    if (action === 'unlink' && !confirm(t('Unlink WhatsApp? FormCraft will stop sending WhatsApp messages until it is linked again.'))) return;
+    if (action === 'unlink' && !confirm(t('Unlink WhatsApp? Gatherly will stop sending WhatsApp messages until it is linked again.'))) return;
     setBusy(action);
     const r = await sendJson<WaState>('/api/admin/whatsapp', 'POST', { action });
     setBusy(null);

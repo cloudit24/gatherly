@@ -96,7 +96,7 @@ export interface FormSettings {
   limitByIp?: boolean;
   /** Shown to someone who already used up their responses. */
   limitMessage?: string;
-  /** Extra alert recipients for this form who don't need a FormCraft account. */
+  /** Extra alert recipients for this form who don't need a Gatherly account. */
   alerts?: FormAlertRecipient[];
   /** When set, new-response alerts for this form (team members' and extra recipients') only fire if it matches. */
   alertWhen?: FormAlertCondition;

@@ -26,11 +26,11 @@ esac
 ln -sfn "/app/prisma-clients/$PROVIDER" /app/node_modules/.prisma/client
 
 # Create/update tables. Retries cover a database that is still starting up.
-echo "▸ FormCraft: preparing $ENGINE database"
+echo "▸ Gatherly: preparing $ENGINE database"
 attempt=1
 until node ./node_modules/prisma/build/index.js db push --schema "$SCHEMA" --skip-generate; do
   if [ "$attempt" -ge 30 ]; then
-    echo "✗ FormCraft: database not reachable after $attempt attempts — check DATABASE_URL" >&2
+    echo "✗ Gatherly: database not reachable after $attempt attempts — check DATABASE_URL" >&2
     exit 1
   fi
   echo "  database not ready yet (attempt $attempt) — retrying in 2s"
@@ -38,5 +38,5 @@ until node ./node_modules/prisma/build/index.js db push --schema "$SCHEMA" --ski
   sleep 2
 done
 
-echo "▸ FormCraft: starting on http://localhost:${PORT:-3000}"
+echo "▸ Gatherly: starting on http://localhost:${PORT:-3000}"
 exec "$@"

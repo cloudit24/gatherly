@@ -38,15 +38,15 @@ RUN npx prisma generate && npx next build
 
 # ---------- runtime ----------
 FROM base AS runner
-LABEL org.opencontainers.image.source="https://github.com/shatheitguy/formcraft" \
-      org.opencontainers.image.title="FormCraft" \
+LABEL org.opencontainers.image.source="https://github.com/cloudit24/gatherly" \
+      org.opencontainers.image.title="Gatherly" \
       org.opencontainers.image.description="Self-hosted form builder: drag-and-drop forms, submissions, roles, multilingual forms." \
       org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production \
     FC_INSTALL=docker \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    DATABASE_URL=file:/app/data/formcraft.db \
+    DATABASE_URL=file:/app/data/gatherly.db \
     UPLOAD_DIR=/app/data/uploads \
     FORM_PORT_RANGE=4001-4050 \
     SEED_DEMO_DATA=true
@@ -75,7 +75,7 @@ RUN rm -rf node_modules/.prisma && mkdir node_modules/.prisma \
 
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-# Locked-out recovery: `docker exec -it formcraft reset-password <user> <new-password> [--disable-2fa]`
+# Locked-out recovery: `docker exec -it gatherly reset-password <user> <new-password> [--disable-2fa]`
 COPY --from=builder /app/scripts/reset-password.js ./scripts/reset-password.js
 COPY --chmod=755 scripts/docker-reset-password.sh /usr/local/bin/reset-password
 

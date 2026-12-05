@@ -94,7 +94,7 @@ export function DatabaseSettings({ initial }: { initial: DatabaseInfo }) {
     <div className="space-y-6">
       <SettingsCard
         title={t('Connection')}
-        description={t('The database FormCraft is currently connected to.')}
+        description={t('The database Gatherly is currently connected to.')}
         icon={<Database />}
         aside={
           <Button onClick={testConnection} loading={testing}>
@@ -147,7 +147,7 @@ export function DatabaseSettings({ initial }: { initial: DatabaseInfo }) {
           <BackupOption
             icon={<HardDrive />}
             title={t('SQLite snapshot (.db)')}
-            text={t('A consistent, full copy of the database file — restore by replacing {file}.', { file: 'formcraft.db' })}
+            text={t('A consistent, full copy of the database file — restore by replacing {file}.', { file: 'gatherly.db' })}
             href="/api/admin/database/backup?format=sqlite"
             disabled={info.provider !== 'sqlite'}
             disabledText={t('Only available on SQLite. For PostgreSQL use {tool}.', { tool: 'pg_dump' })}
@@ -186,7 +186,7 @@ export function DatabaseSettings({ initial }: { initial: DatabaseInfo }) {
 
       <SettingsCard
         title={t('Database engine')}
-        description={t('Chosen by the installer when FormCraft is deployed. Switching engines means re-running the installer, which rebuilds the container.')}
+        description={t('Chosen by the installer when Gatherly is deployed. Switching engines means re-running the installer, which rebuilds the container.')}
         icon={<Server />}
         aside={
           <Segmented

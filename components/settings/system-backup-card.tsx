@@ -30,7 +30,7 @@ const LABELS: Record<string, string> = {
 async function readPreview(file: File): Promise<Preview> {
   const stream = file.stream().pipeThrough(new DecompressionStream('gzip'));
   const json = JSON.parse(await new Response(stream).text());
-  if (json?.format !== 'formcraft-system-backup') throw new Error('This is not a FormCraft system backup.');
+  if (json?.format !== 'formcraft-system-backup') throw new Error('This is not a Gatherly system backup.');
   return { createdAt: json.createdAt, provider: json.provider, counts: json.counts ?? {} };
 }
 
@@ -51,7 +51,7 @@ export function SystemBackupCard() {
       setFile(f);
       setConfirm('');
     } catch (e) {
-      toast(e instanceof Error && e.message.includes('FormCraft') ? t(e.message) : t('Could not read that file — choose a .fcbackup file.'), 'error');
+      toast(e instanceof Error && e.message.includes('Gatherly') ? t(e.message) : t('Could not read that file — choose a .fcbackup file.'), 'error');
     }
   }
 
@@ -76,7 +76,7 @@ export function SystemBackupCard() {
 
   return (
     <>
-      <SettingsCard title={t('Full system backup')} description={t('Everything needed to rebuild this FormCraft instance, in one file.')} icon={<FileArchive />}>
+      <SettingsCard title={t('Full system backup')} description={t('Everything needed to rebuild this Gatherly instance, in one file.')} icon={<FileArchive />}>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="flex flex-col rounded-xl border border-slate-200 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
