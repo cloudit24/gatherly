@@ -42,6 +42,12 @@ export function zoneLabel(event: EventDetails, locale?: string) {
   return fmt(locale, event.timezone, { timeZoneName: 'short' }).formatToParts(r.start).find((p) => p.type === 'timeZoneName')?.value ?? event.timezone;
 }
 
+/** "Sat, Mar 6, 2027, 5:00 PM": an event's start on the dashboard, in the event's zone. */
+export function startText(iso: string, tz: string, allDay: boolean, locale?: string) {
+  const o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+  return fmt(locale, tz, allDay ? o : { ...o, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+}
+
 /** "Friday 1 May": a reply-by date. */
 export function shortDateText(date: string, tz: string, locale?: string) {
   const d = wallTimeToUtc(date, tz);

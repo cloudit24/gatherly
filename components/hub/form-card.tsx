@@ -1,11 +1,13 @@
 'use client';
 
-import { BarChart3, Copy, ExternalLink, Inbox, Link2, MoreHorizontal, Pencil, Power, Trash2, Trophy } from 'lucide-react';
+import { BarChart3, CalendarDays, Copy, ExternalLink, Inbox, Link2, MoreHorizontal, Pencil, Power, Trash2, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useI18n, useT } from '@/components/i18n';
 import { buttonClass, Dropdown, StatusBadge, type MenuItem } from '@/components/ui';
 import { fmtNumber, type TFn } from '@/lib/i18n';
 import { categoryStyle } from '@/lib/categories';
+import { startText } from '@/lib/event-format';
+import { seatsLeft } from '@/lib/rsvp';
 import type { HubForm } from '@/lib/types';
 import { cn, formatDateTime, timeAgo } from '@/lib/utils';
 import { Sparkline } from './sparkline';
@@ -85,6 +87,9 @@ export function FormCard({ form, actions }: { form: HubForm; actions: CardAction
           </div>
         )}
 
+        {form.rsvp ? (
+          <InvitationStats form={form} />
+        ) : (
         <div className="mt-4 flex items-end gap-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-inset ring-slate-100">
           <div>
             <div className="text-2xl font-bold leading-none tabular-nums text-slate-900">{fmtNumber(form.responses, locale)}</div>
@@ -95,6 +100,7 @@ export function FormCard({ form, actions }: { form: HubForm; actions: CardAction
             <div className="mt-1 text-end text-[10px] text-slate-400">{t('+{n} this week', { n: fmtNumber(week, locale) })}</div>
           </div>
         </div>
+        )}
 
         <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
           <span>{form.fieldCount === 1 ? t('1 field') : t('{n} fields', { n: form.fieldCount })}</span>
@@ -102,7 +108,7 @@ export function FormCard({ form, actions }: { form: HubForm; actions: CardAction
         </div>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-slate-100 rtl:divide-x-reverse border-t border-slate-100">
+      <div className={cn('grid divide-x divide-slate-100 rtl:divide-x-reverse border-t border-slate-100', form.rsvp ? 'grid-cols-4' : 'grid-cols-3')}>
         {form.canEdit ? (
           <Link href={`/forms/${form.id}/edit`} className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700">
             <Pencil className="h-3.5 w-3.5" /> {t('Edit')}
@@ -112,8 +118,13 @@ export function FormCard({ form, actions }: { form: HubForm; actions: CardAction
             <BarChart3 className="h-3.5 w-3.5" /> {t('Report')}
           </Link>
         )}
+        {form.rsvp && (
+          <Link href={`/forms/${form.id}/guests`} className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700">
+            <Users className="h-3.5 w-3.5" /> {t('Guests')}
+          </Link>
+        )}
         <Link href={`/forms/${form.id}/submissions`} className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700">
-          <Inbox className="h-3.5 w-3.5" /> {t('Submissions')}
+          <Inbox className="h-3.5 w-3.5" /> {form.rsvp ? t('Replies') : t('Submissions')}
         </Link>
         <button onClick={() => actions.onShare(form)} className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700">
           <Link2 className="h-3.5 w-3.5" /> {t('Share')}
@@ -146,9 +157,12 @@ export function FormRow({ form, actions }: { form: HubForm; actions: CardActions
         </div>
       </Link>
       <Sparkline data={form.spark} barClass={style.bar} className="hidden h-6 w-28 lg:flex" />
+      {form.rsvp && form.eventStart && form.eventTimezone && (
+        <span className={cn('hidden w-44 text-xs md:block', form.eventPast ? 'text-slate-500' : 'text-slate-700')}>{startText(form.eventStart, form.eventTimezone, form.eventAllDay, locale)}</span>
+      )}
       <div className="w-20 text-end">
-        <div className="text-sm font-semibold tabular-nums text-slate-900">{fmtNumber(form.responses, locale)}</div>
-        <div className="text-[10px] uppercase tracking-wide text-slate-400">{t('Responses')}</div>
+        <div className="text-sm font-semibold tabular-nums text-slate-900">{fmtNumber(form.rsvp ? form.rsvp.headcount : form.responses, locale)}</div>
+        <div className="text-[10px] uppercase tracking-wide text-slate-400">{form.rsvp ? t('Coming') : t('Responses')}</div>
       </div>
       <StatusBadge status={form.status} className="hidden sm:inline-flex" />
       <span className="hidden w-28 text-end text-xs text-slate-400 xl:block" title={formatDateTime(form.updatedAt, locale)}>{timeAgo(form.updatedAt, t)}</span>
@@ -161,6 +175,52 @@ export function FormRow({ form, actions }: { form: HubForm; actions: CardActions
         </button>
         <Dropdown trigger={<MoreButton />} items={menuItems(form, actions, t)} />
       </div>
+    </div>
+  );
+}
+
+/** An invitation's card body: when it is, how many people are coming, who still has to reply. */
+function InvitationStats({ form }: { form: HubForm }) {
+  const { t, locale } = useI18n();
+  const r = form.rsvp!;
+  const left = seatsLeft(r);
+  return (
+    <div className="mt-4 rounded-xl bg-slate-50/80 p-3 ring-1 ring-inset ring-slate-100">
+      {form.eventStart && form.eventTimezone && (
+        <div className={cn('flex items-center gap-1.5 text-sm font-medium', form.eventPast ? 'text-slate-500' : 'text-slate-800')}>
+          <CalendarDays className="h-4 w-4 shrink-0" />
+          <span className="truncate">{startText(form.eventStart, form.eventTimezone, form.eventAllDay, locale)}</span>
+          {form.eventPast && <span className="ms-auto shrink-0 text-xs font-normal">{t('Past')}</span>}
+        </div>
+      )}
+      <div className="mt-3 flex items-end gap-4">
+        <div>
+          <div className="text-2xl font-bold leading-none tabular-nums text-slate-900">{fmtNumber(r.headcount, locale)}</div>
+          <div className="mt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('People coming')}</div>
+        </div>
+        <dl className="ms-auto grid grid-cols-3 gap-3 text-end text-xs text-slate-600">
+          <div>
+            <dt>{t('Maybe')}</dt>
+            <dd className="font-semibold tabular-nums text-slate-800">{fmtNumber(r.maybe, locale)}</dd>
+          </div>
+          <div>
+            <dt>{t('Can’t')}</dt>
+            <dd className="font-semibold tabular-nums text-slate-800">{fmtNumber(r.declined, locale)}</dd>
+          </div>
+          <div>
+            <dt>{t('To reply')}</dt>
+            <dd className="font-semibold tabular-nums text-slate-800">{r.invited ? fmtNumber(r.pending, locale) : '—'}</dd>
+          </div>
+        </dl>
+      </div>
+      {r.capacity !== null && (
+        <div className="mt-3">
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-200" role="img" aria-label={t('{n} of {cap} places taken', { n: r.headcount, cap: r.capacity })}>
+            <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.min(100, (r.headcount / r.capacity) * 100)}%` }} />
+          </div>
+          <div className="mt-1 text-end text-[11px] text-slate-500">{left === 0 ? t('Full') : t('{n} places left', { n: left ?? 0 })}</div>
+        </div>
+      )}
     </div>
   );
 }

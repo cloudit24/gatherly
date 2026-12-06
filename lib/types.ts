@@ -311,6 +311,11 @@ export interface HubForm {
   /** Invitations: event start as an ISO instant (UTC) and the headline RSVP numbers. */
   eventStart: string | null;
   eventKind: EventKind | null;
+  /** The event's own time zone and whether it is all day, to show the start as the host set it. */
+  eventTimezone: string | null;
+  eventAllDay: boolean;
+  /** The event has ended (worked out on the server, so the dashboard's filters don't depend on the browser clock). */
+  eventPast: boolean;
   rsvp: RsvpSummary | null;
 }
 

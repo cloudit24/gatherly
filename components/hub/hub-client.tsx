@@ -1,7 +1,8 @@
 'use client';
 
 import Fuse from 'fuse.js';
-import { Activity, ArrowDownWideNarrow, FileStack, Inbox, LayoutGrid, List, Plus, Radio, Search, SearchX, Tag, X } from 'lucide-react';
+import { Activity, ArrowDownWideNarrow, CalendarDays, FileStack, LayoutGrid, List, Plus, Radio, Search, SearchX, Tag, Users, X } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '@/components/app-context';
@@ -10,7 +11,7 @@ import { AppHeader } from '@/components/app-header';
 import { useI18n } from '@/components/i18n';
 import { ShareDialog } from '@/components/share-dialog';
 import { useToast } from '@/components/toast';
-import { Button, ConfirmDialog, EmptyState, Segmented } from '@/components/ui';
+import { Button, buttonClass, ConfirmDialog, EmptyState, Segmented } from '@/components/ui';
 import { categoryStyle } from '@/lib/categories';
 import type { HubForm } from '@/lib/types';
 import { fmtNumber } from '@/lib/i18n';
@@ -19,7 +20,8 @@ import { FormCard, FormRow, type CardActions } from './form-card';
 import { TemplatePicker } from './template-picker';
 
 type StatusFilter = 'all' | 'ACTIVE' | 'DRAFT';
-type SortKey = 'updated' | 'responses' | 'title' | 'recent-activity';
+type WhenFilter = 'all' | 'upcoming' | 'past';
+type SortKey = 'event' | 'updated' | 'responses' | 'title' | 'recent-activity';
 
 /** Reads the API's `error` message (fixed English, translated at render) or falls back. */
 async function apiError(res: Response, fallback: string) {
@@ -28,6 +30,16 @@ async function apiError(res: Response, fallback: string) {
 }
 
 const SORTS: Record<SortKey, { label: string; fn: (a: HubForm, b: HubForm) => number }> = {
+  // Soonest upcoming first, then past events (latest first), then plain forms.
+  event: {
+    label: 'Event date',
+    fn: (a, b) => {
+      const rank = (f: HubForm) => (!f.eventStart ? 2 : f.eventPast ? 1 : 0);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      if (!a.eventStart || !b.eventStart) return b.updatedAt.localeCompare(a.updatedAt);
+      return a.eventPast ? b.eventStart.localeCompare(a.eventStart) : a.eventStart.localeCompare(b.eventStart);
+    },
+  },
   updated: { label: 'Last updated', fn: (a, b) => b.updatedAt.localeCompare(a.updatedAt) },
   'recent-activity': { label: 'Latest response', fn: (a, b) => (b.lastResponseAt ?? '').localeCompare(a.lastResponseAt ?? '') },
   responses: { label: 'Most responses', fn: (a, b) => b.responses - a.responses },
@@ -43,9 +55,10 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
 
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
+  const [when, setWhen] = useState<WhenFilter>('all');
   const [category, setCategory] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
-  const [sort, setSort] = useState<SortKey>('updated');
+  const [sort, setSort] = useState<SortKey>('event');
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toDelete, setToDelete] = useState<HubForm | null>(null);
@@ -116,12 +129,13 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
     list = list.filter(
       (f) =>
         (status === 'all' || f.status === status) &&
+        (when === 'all' || (!!f.eventStart && f.eventPast === (when === 'past'))) &&
         (!category || f.category === category) &&
         tags.every((tag) => f.tags.includes(tag)),
     );
     // Keep relevance order while searching; otherwise apply the chosen sort.
     return q ? list : list.sort(SORTS[sort].fn);
-  }, [forms, fuse, query, status, category, tags, sort]);
+  }, [forms, fuse, query, status, when, category, tags, sort]);
 
   const stats = useMemo(() => {
     const total = forms.reduce((s, f) => s + f.responses, 0);
@@ -130,16 +144,20 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
     return {
       forms: forms.length,
       active: forms.filter((f) => f.status === 'ACTIVE').length,
+      upcoming: forms.filter((f) => f.eventStart && !f.eventPast).length,
+      past: forms.filter((f) => f.eventStart && f.eventPast).length,
+      coming: forms.reduce((n, f) => n + (f.rsvp && !f.eventPast ? f.rsvp.headcount : 0), 0),
       total,
       last7,
       trend: prev7 === 0 ? (last7 > 0 ? 100 : 0) : Math.round(((last7 - prev7) / prev7) * 100),
     };
   }, [forms]);
 
-  const filtersActive = query || status !== 'all' || category || tags.length;
+  const filtersActive = query || status !== 'all' || when !== 'all' || category || tags.length;
   const clearFilters = () => {
     setQuery('');
     setStatus('all');
+    setWhen('all');
     setCategory(null);
     setTags([]);
   };
@@ -185,9 +203,12 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader>
+        <Link href="/calendar" className={buttonClass('ghost', 'sm')}>
+          <CalendarDays className="h-4 w-4" /> <span className="hidden sm:inline">{t('Calendar')}</span>
+        </Link>
         {canCreate && (
           <Button variant="primary" onClick={() => setPickerOpen(true)}>
-            <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{t('New form')}</span>
+            <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{t('New invitation')}</span>
           </Button>
         )}
       </AppHeader>
@@ -197,14 +218,14 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t('{name} Dashboard', { name: app.name })}</h1>
-            <p className="mt-1 text-sm text-slate-500">{t('Organize, manage, and search every form in your workspace.')}</p>
+            <p className="mt-1 text-sm text-slate-500">{t('Your invitations, guest lists and replies, in one place.')}</p>
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile icon={<FileStack />} label={t('Total forms')} value={stats.forms} locale={locale} tone="bg-brand-50 text-brand-600" />
+          <StatTile icon={<CalendarDays />} label={t('Upcoming events')} value={stats.upcoming} locale={locale} tone="bg-brand-50 text-brand-600" sub={t('{n} in total', { n: fmtNumber(stats.forms, locale) })} />
           <StatTile icon={<Radio />} label={t('Active forms')} value={stats.active} locale={locale} sub={stats.forms - stats.active === 1 ? t('1 draft') : t('{n} drafts', { n: fmtNumber(stats.forms - stats.active, locale) })} tone="bg-emerald-50 text-emerald-600" />
-          <StatTile icon={<Inbox />} label={t('Total responses')} value={stats.total} locale={locale} tone="bg-sky-50 text-sky-600" />
+          <StatTile icon={<Users />} label={t('People coming')} value={stats.coming} locale={locale} tone="bg-sky-50 text-sky-600" sub={t('to upcoming events')} />
           <StatTile
             icon={<Activity />}
             label={t('Responses · 7 days')}
@@ -249,6 +270,17 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
                 { value: 'DRAFT', label: t('Draft'), count: stats.forms - stats.active },
               ]}
             />
+            {(stats.upcoming > 0 || stats.past > 0) && (
+              <Segmented
+                value={when}
+                onChange={setWhen}
+                options={[
+                  { value: 'all', label: t('Any date') },
+                  { value: 'upcoming', label: t('Upcoming'), count: stats.upcoming },
+                  { value: 'past', label: t('Past'), count: stats.past },
+                ]}
+              />
+            )}
             <label className="relative">
               <ArrowDownWideNarrow className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="input h-9 w-auto appearance-none py-0 pe-8 ps-8 text-xs font-medium" disabled={!!query.trim()} title={query.trim() ? t('Sorted by relevance while searching') : undefined}>
@@ -307,12 +339,12 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
         {forms.length === 0 ? (
           <EmptyState
             icon={<FileStack />}
-            title={canCreate ? t('No forms yet') : t('No forms shared with you yet')}
-            description={canCreate ? t('Create your first form from one of the pre-built templates, or start from a blank canvas.') : t('An administrator can give you access to forms from Settings → Users & roles.')}
+            title={canCreate ? t('No invitations yet') : t('No forms shared with you yet')}
+            description={canCreate ? t('Start from a wedding, birthday, dinner, meeting or workshop template, or a blank card.') : t('An administrator can give you access to forms from Settings → Users & roles.')}
             action={
               canCreate ? (
                 <Button variant="primary" onClick={() => setPickerOpen(true)}>
-                  <Plus className="h-4 w-4" /> {t('Create a form')}
+                  <Plus className="h-4 w-4" /> {t('Create an invitation')}
                 </Button>
               ) : undefined
             }
@@ -336,7 +368,7 @@ export function HubClient({ forms, canCreate, portRange }: { forms: HubForm[]; c
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 transition group-hover:bg-brand-100">
                 <Plus className="h-5 w-5" />
               </span>
-              <span className="text-sm font-medium">{t('Create new form')}</span>
+              <span className="text-sm font-medium">{t('New invitation or form')}</span>
               <span className="text-xs">
                 {(() => {
                   // One translatable sentence; the key hint is spliced in where the language puts it.

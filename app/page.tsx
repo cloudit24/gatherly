@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { portRange } from '@/lib/form-links';
 import { parseSchema } from '@/lib/forms';
 import { eventStartIso, rsvpSummaries } from '@/lib/invitations';
+import { eventPast } from '@/lib/calendar';
 import { ensureSeeded } from '@/lib/seed';
 import type { HubForm } from '@/lib/types';
 import { safeJson } from '@/lib/utils';
@@ -67,6 +68,9 @@ export default async function HubPage() {
       customDomain: f.customDomain,
       eventStart: eventStartIso(schema),
       eventKind: schema.event?.kind ?? null,
+      eventTimezone: schema.event?.timezone ?? null,
+      eventAllDay: !!schema.event?.allDay,
+      eventPast: schema.event ? eventPast(schema.event) : false,
       rsvp: summaries.get(f.id) ?? null,
     };
   });
