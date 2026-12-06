@@ -3,6 +3,8 @@ import { buildIcs, fileSlug } from '@/lib/calendar';
 import { prisma } from '@/lib/db';
 import { parseSchema } from '@/lib/forms';
 import { findGuest } from '@/lib/guests';
+import { requestOrigin } from '@/lib/form-links';
+import { getSettings } from '@/lib/settings';
 import { replyOf, RSVP_YES } from '@/lib/rsvp';
 import { safeJson } from '@/lib/utils';
 import type { Answers } from '@/lib/types';
@@ -31,7 +33,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     if (staff || (reply && (replyOf(schema.fields, safeJson<Answers>(reply.data, {})) ?? RSVP_YES) === RSVP_YES)) meetingUrl = online.url;
   }
 
-  const origin = `${req.headers.get('x-forwarded-proto') ?? url.protocol.replace(':', '')}://${req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? url.host}`;
+  const origin = requestOrigin(req, (await getSettings()).app.publicUrl);
   const ics = buildIcs(
     [{ uid: form.id, title: form.title, description: form.description, url: `${origin}/f/${form.slug ?? form.id}`, event: schema.event, meetingUrl, updatedAt: form.updatedAt }],
     { domain: url.hostname || undefined },

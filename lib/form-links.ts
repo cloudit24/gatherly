@@ -69,3 +69,12 @@ export async function backfillLinks() {
     });
   }
 }
+
+/** This server's address as the visitor reached it (proxy headers first), or the configured public URL. */
+export function requestOrigin(req: Request, publicUrl = '') {
+  if (publicUrl) return publicUrl.replace(/\/$/, '');
+  const url = new URL(req.url);
+  const proto = req.headers.get('x-forwarded-proto')?.split(',')[0].trim() || url.protocol.replace(':', '');
+  const host = req.headers.get('x-forwarded-host')?.split(',')[0].trim() || req.headers.get('host') || url.host;
+  return `${proto}://${host}`;
+}

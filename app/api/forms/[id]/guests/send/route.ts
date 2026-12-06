@@ -6,6 +6,7 @@ import { parseSchema } from '@/lib/forms';
 import { guestLink, inviteMessage } from '@/lib/guests';
 import { deliver, emailLayout, esc, sendEmail, sendWhatsApp } from '@/lib/notify';
 import { getSettings } from '@/lib/settings';
+import { requestOrigin } from '@/lib/form-links';
 import { waStatus } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (form.status !== 'ACTIVE') return NextResponse.json({ error: 'Publish the invitation before sending it.' }, { status: 400 });
   const schema = parseSchema(form.schema);
   const when = schema.event ? [eventDateText(schema.event), eventTimeText(schema.event)].filter(Boolean).join(', ') : '';
-  const base = `${(settings.app.publicUrl || new URL(req.url).origin).replace(/\/$/, '')}/f/${form.slug || form.id}`;
+  const base = `${requestOrigin(req, settings.app.publicUrl)}/f/${form.slug || form.id}`;
   const appName = settings.app.name.trim() || 'Gatherly';
 
   const guests = await prisma.guest.findMany({ where: { formId: params.id, id: { in: ids } } });
