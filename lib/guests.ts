@@ -115,6 +115,10 @@ export function parseGuestLines(text: string): { guests: GuestInput[]; errors: s
     if (i === 0 && /^name$/i.test(cells[0] ?? '')) return;
     // Cells can come in any order after the name: recognise emails, phones and small numbers.
     const [name, ...rest] = cells;
+    if (name.includes('@')) {
+      errors.push(`Line ${i + 1}: start the line with the guest’s name.`);
+      return;
+    }
     const row: Record<string, unknown> = { name };
     for (const c of rest) {
       if (!c) continue;
@@ -133,4 +137,10 @@ export function parseGuestLines(text: string): { guests: GuestInput[]; errors: s
 /** Personal link for a guest. `base` is the invitation's public link. */
 export function guestLink(base: string, token: string) {
   return `${base}${base.includes('?') ? '&' : '?'}g=${encodeURIComponent(token)}`;
+}
+
+/** The invitation message sent to one guest by email or WhatsApp. Plain words; the link does the rest. */
+export function inviteMessage({ guest, title, when, link }: { guest: string; title: string; when: string; link: string }) {
+  const text = `Dear ${guest},\n\nYou're invited: ${title}${when ? `\n${when}` : ''}\n\nPlease reply here (this link is just for you):\n${link}`;
+  return { subject: `You're invited: ${title}`, text };
 }

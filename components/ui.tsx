@@ -335,3 +335,16 @@ export function Segmented<T extends string>({
     </div>
   );
 }
+
+/** One figure in a row of totals, e.g. "Total responses 31". */
+export function Metric({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
+  return (
+    <div className="card px-4 py-3">
+      <div className="truncate text-[11px] font-medium uppercase tracking-wide text-slate-400">{label}</div>
+      <div className="mt-1 flex items-center gap-1.5 text-xl font-bold tabular-nums text-slate-900">
+        {icon}
+        {value}
+      </div>
+    </div>
+  );
+}

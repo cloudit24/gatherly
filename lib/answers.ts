@@ -26,7 +26,7 @@ export function sortValue(field: FormField, value: AnswerValue | undefined): str
   return value.toLowerCase();
 }
 
-function csvCell(v: string) {
+export function csvCell(v: string) {
   // Spreadsheet formula injection: text starting with = + - @ (or tab / CR) would run as a formula
   // when the CSV is opened in Excel/Sheets, so it's prefixed with ' — plain numbers like -5 are kept.
   if (/^[=+\-@\t\r]/.test(v) && !/^[+-]?\d+(\.\d+)?$/.test(v)) v = `'${v}`;
@@ -55,3 +55,16 @@ export function toCSV(fields: FormField[], rows: SubmissionDTO[], quiz: boolean,
   return [header.map(csvCell).join(','), ...lines].join('\r\n');
 }
 
+
+/** Rows of plain text cells → CSV (header first). */
+export const csvTable = (rows: string[][]) => rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+
+/** Saves CSV text as a file in the browser (with a BOM, so Excel reads UTF-8). */
+export function downloadCsv(csv: string, baseName: string, suffix: string) {
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${baseName.replace(/[^\w-]+/g, '_').toLowerCase()}_${suffix}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}

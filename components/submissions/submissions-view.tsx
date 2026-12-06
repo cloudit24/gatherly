@@ -19,6 +19,7 @@ import {
   Table2,
   Trash2,
   Trophy,
+  Users,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -30,8 +31,8 @@ import { AppHeader } from '@/components/app-header';
 import { FIELD_ICONS } from '@/components/icons';
 import { useI18n } from '@/components/i18n';
 import { useToast } from '@/components/toast';
-import { Button, buttonClass, ConfirmDialog, EmptyState, Segmented, StatusBadge } from '@/components/ui';
-import { formatAnswer, sortValue, toCSV } from '@/lib/answers';
+import { Button, buttonClass, ConfirmDialog, EmptyState, Metric, Segmented, StatusBadge } from '@/components/ui';
+import { downloadCsv, formatAnswer, sortValue, toCSV } from '@/lib/answers';
 import { categoryStyle } from '@/lib/categories';
 import { isChoice } from '@/lib/fields';
 import { fileRefs, fileUrl, isPreviewableImage } from '@/lib/files';
@@ -179,12 +180,7 @@ export function SubmissionsView({
 
   function exportCSV() {
     const csv = toCSV(fields, filtered, quiz, multilingual);
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${form.title.replace(/[^\w-]+/g, '_').toLowerCase()}_responses.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadCsv(csv, form.title, 'responses');
     toast(filtered.length === 1 ? t('Exported 1 response') : t('Exported {n} responses', { n: filtered.length }));
   }
 
@@ -215,6 +211,11 @@ export function SubmissionsView({
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader>
+        {form.schema.event && (
+          <Link href={`/forms/${form.id}/guests`} className={buttonClass('ghost', 'sm')}>
+            <Users className="h-4 w-4" /> <span className="hidden sm:inline">{t('Guests')}</span>
+          </Link>
+        )}
         {canManage && (
           <Link href={`/forms/${form.id}/edit`} className={buttonClass('secondary', 'sm')}>
             <Pencil className="h-4 w-4" /> <span className="hidden sm:inline">{t('Edit form')}</span>
@@ -504,18 +505,6 @@ function WithStrong({ text, token, value, className = 'text-slate-700', as = 'st
 
 function truncate(s: string, n: number) {
   return s.length > n ? s.slice(0, n - 1) + '…' : s;
-}
-
-function Metric({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
-  return (
-    <div className="card px-4 py-3">
-      <div className="truncate text-[11px] font-medium uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="mt-1 flex items-center gap-1.5 text-xl font-bold tabular-nums text-slate-900">
-        {icon}
-        {value}
-      </div>
-    </div>
-  );
 }
 
 function SortHeader({ label, active, dir, onClick, field, sticky }: { label: string; active: boolean; dir: 'asc' | 'desc'; onClick: () => void; field?: FormField; sticky?: boolean }) {
