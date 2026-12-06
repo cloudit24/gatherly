@@ -1,14 +1,20 @@
 import type { FieldType, FormField, FormSettings } from './types';
 import { uid } from './utils';
+import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, RSVP_VALUES } from './rsvp';
+
+/** RSVP choices with their default wording; option ids are the stored values (yes / maybe / no). */
+export const rsvpDefaultOptions = () => RSVP_VALUES.map((v) => ({ id: v, label: DEFAULT_RSVP_LABELS[v] }));
 
 export interface FieldTypeMeta {
   type: FieldType;
   label: string;
   description: string;
-  group: 'Text' | 'Contact' | 'Choice' | 'Other';
+  group: 'Invitation' | 'Text' | 'Contact' | 'Choice' | 'Other';
 }
 
 export const FIELD_TYPES: FieldTypeMeta[] = [
+  { type: 'rsvp', label: 'RSVP', description: 'Attending, maybe or can’t make it', group: 'Invitation' },
+  { type: 'guests', label: 'Party size', description: 'How many people are coming', group: 'Invitation' },
   { type: 'text', label: 'Short text', description: 'Single-line answer', group: 'Text' },
   { type: 'textarea', label: 'Paragraph', description: 'Multi-line answer', group: 'Text' },
   { type: 'email', label: 'Email', description: 'Validated email address', group: 'Contact' },
@@ -98,6 +104,10 @@ export function createField(type: FieldType): FormField {
       };
     case 'file':
       return { ...base, label: 'Upload a file', fileKinds: ['image', 'pdf'], maxFiles: 1, maxFileMb: 10 };
+    case 'rsvp':
+      return { ...base, label: 'Will you join us?', required: true, allowMaybe: true, options: rsvpDefaultOptions() };
+    case 'guests':
+      return { ...base, label: 'How many people are coming, including you?', required: true, min: 1, max: DEFAULT_MAX_PARTY };
   }
 }
 

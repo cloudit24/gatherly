@@ -1,4 +1,6 @@
 import type { Form, Submission } from '@prisma/client';
+import { publicEvent, sanitizeEvent } from './calendar';
+import { sanitizeDesign } from './design';
 import { DEFAULT_SETTINGS } from './fields';
 import { isFormLayout } from './form-layout';
 import { isAccent } from './theme';
@@ -12,6 +14,7 @@ export function parseSchema(raw: string): FormSchema {
     fields: Array.isArray(parsed.fields) ? parsed.fields : [],
     settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
     translations: parsed.translations && typeof parsed.translations === 'object' ? parsed.translations : undefined,
+    event: parsed.event && typeof parsed.event === 'object' ? parsed.event : undefined,
   };
 }
 
@@ -39,6 +42,7 @@ export function toSubmissionDTO(s: Submission): SubmissionDTO {
     score: s.score,
     maxScore: s.maxScore,
     language: s.language,
+    guestId: s.guestId,
     createdAt: s.createdAt.toISOString(),
   };
 }
@@ -79,7 +83,8 @@ export function sanitizeLayout(v: unknown): FormLayout | undefined {
 /** The schema as respondents may see it: who gets alerted and confirmation settings stay on the server. */
 export function publicSchema(schema: FormSchema): FormSchema {
   const { alerts: _a, alertWhen: _w, alertDelivery: _d, confirm: _c, ...settings } = schema.settings;
-  return { ...schema, settings };
+  // A meeting link kept private until the guest replies "Attending" never reaches the page.
+  return { ...schema, settings, event: publicEvent(schema.event) };
 }
 
 /** Minimal structural check for schemas coming from the client. */
@@ -91,4 +96,20 @@ export function isValidSchema(s: unknown): s is FormSchema {
     schema.fields.every((f) => f && typeof f.id === 'string' && typeof f.type === 'string' && typeof f.label === 'string') &&
     typeof schema.settings === 'object'
   );
+}
+
+/** Cleans the invitation parts of a schema from the client: event details, card design and RSVP field settings. */
+export function sanitizeInvitation(schema: FormSchema): FormSchema {
+  const event = sanitizeEvent(schema.event);
+  const design = sanitizeDesign(schema.settings?.design, safeImageUrl);
+  const ids = new Set(schema.fields.map((f) => f.id));
+  const fields = schema.fields.map((f) => {
+    // A condition may only point at another existing question.
+    const cond = f.showWhen && typeof f.showWhen === 'object' && ids.has(f.showWhen.fieldId) && f.showWhen.fieldId !== f.id && Array.isArray(f.showWhen.values)
+      ? { fieldId: f.showWhen.fieldId, values: f.showWhen.values.filter((v) => typeof v === 'string').slice(0, 20) }
+      : undefined;
+    const prefill = f.prefill === 'name' || f.prefill === 'email' || f.prefill === 'phone' ? f.prefill : undefined;
+    return { ...f, showWhen: cond?.values.length ? cond : undefined, prefill };
+  });
+  return { ...schema, fields, event, settings: { ...schema.settings, design } };
 }

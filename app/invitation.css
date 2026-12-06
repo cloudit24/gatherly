@@ -1,0 +1,387 @@
+/* Hallmark · shape: invitation suite (card, details card, reply card) · genre: editorial · theme: custom · idea: "the page is the printed invitation suite: the card, the details enclosure and the reply card you send back" · vibe: "printed, personal, calm, easy to reply"
+ * paper: per invitation (design preset) · accent: per invitation · display: Young Serif / Pinyon Script / Bricolage Grotesque by preset · body: Hanken Grotesk
+ * hero: the host's card, set like a printed card · signature: the reply card with "kindly reply by" · nav: none (guest page) · footer: powered-by credit
+ * axes: light/roman-serif/warm (Letterpress default) · posture: restrained · contrast: pass (presets AA-tested in tests/design.test.ts) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the card only lifts when the host adds a photo; presets carry ornament and type so a card without one still reads as designed */
+
+/* Tokens: the theme block for one invitation. --inv-paper / --inv-ink / --inv-accent come from the host's design (inline style). */
+:root {
+  --inv-default-paper: #f4f1ea;
+  --inv-default-ink: #1d2a44;
+  --inv-default-accent: #b23a26;
+  --inv-default-on-accent: #fffbf7;
+  --inv-sheet: #fdfcfa;
+  --inv-sheet-ink: #1b1d22;
+  --inv-sheet-muted: #4a4d55;
+  --inv-sheet-rule: #d9d6cf;
+  --inv-shade: #000000;
+  --inv-shadow-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.18);
+  --inv-shadow-2: 0 2px 4px rgb(0 0 0 / 0.08), 0 24px 48px -20px rgb(0 0 0 / 0.35);
+}
+
+.inv-page {
+  --color-paper: var(--inv-paper, var(--inv-default-paper));
+  --color-ink: var(--inv-ink, var(--inv-default-ink));
+  --color-accent: var(--inv-accent, var(--inv-default-accent));
+  --color-on-accent: var(--inv-on-accent, var(--inv-default-on-accent));
+  --color-table: color-mix(in oklab, var(--color-paper) 82%, var(--color-ink) 18%);
+  --color-sheet: var(--inv-sheet);
+  --color-sheet-ink: var(--inv-sheet-ink);
+  --color-sheet-muted: var(--inv-sheet-muted);
+  --color-sheet-rule: var(--inv-sheet-rule);
+  --color-focus: var(--color-accent);
+  --font-body: var(--font-card-sans), ui-sans-serif, sans-serif;
+  --font-card: var(--inv-font, var(--font-card-serif)), ui-serif, serif;
+  --radius-card: 6px;
+  --shadow-1: var(--inv-shadow-1);
+  --shadow-2: var(--inv-shadow-2);
+  --dur-micro: 150ms;
+  --dur-short: 200ms;
+  --measure: 40rem;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+}
+
+html:has(.inv-page),
+body:has(.inv-page) {
+  overflow-x: clip;
+}
+
+.inv-page {
+  min-height: 100vh;
+  background: var(--color-table);
+  color: var(--color-sheet-ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding: var(--space-12) 16px var(--space-8);
+}
+
+.inv-page :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.inv-stack {
+  max-width: var(--measure);
+  margin-inline: auto;
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* ------------------------------- the card ------------------------------- */
+
+.inv-card {
+  position: relative;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-16) var(--space-8);
+  text-align: center;
+  overflow: hidden;
+  min-width: 0;
+}
+.inv-card[data-align='start'] {
+  text-align: start;
+}
+/* One deliberate tilt on wide screens: the card was dropped on the table, not pasted into a page. */
+@media (min-width: 48rem) {
+  .inv-card {
+    transform: rotate(-0.7deg);
+    padding: 80px var(--space-16);
+  }
+}
+
+.inv-card__photo {
+  margin: calc(var(--space-16) * -1) calc(var(--space-8) * -1) var(--space-8);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+@media (min-width: 48rem) {
+  .inv-card__photo {
+    margin: -80px calc(var(--space-16) * -1) var(--space-12);
+  }
+}
+.inv-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inv-card__lead {
+  font-size: 17px;
+  margin-bottom: var(--space-6);
+}
+
+.inv-card__title {
+  font-family: var(--font-card);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.inv-card[data-font='script'] .inv-card__title {
+  font-size: clamp(3.25rem, 2rem + 6vw, 5.5rem);
+  line-height: 1.1;
+}
+.inv-card[data-font='display'] .inv-card__title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 5rem);
+}
+.inv-card[data-font='sans'] .inv-card__title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.inv-card__desc {
+  margin-top: var(--space-6);
+  font-size: 18px;
+  white-space: pre-line;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.inv-card[data-align='start'] .inv-card__desc {
+  margin-inline: 0;
+}
+
+/* The date is the second-biggest thing on a printed invitation. */
+.inv-card__when {
+  margin-top: var(--space-8);
+  font-family: var(--font-card);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  line-height: 1.25;
+}
+.inv-card[data-font='script'] .inv-card__when {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.inv-card__where {
+  margin-top: var(--space-2);
+  font-size: 18px;
+}
+
+/* Ornaments: drawn with borders, never pictures of ornaments. */
+.inv-card__rule {
+  display: block;
+  width: 64px;
+  height: 3px;
+  background: var(--color-accent);
+  margin: var(--space-8) auto;
+}
+.inv-card[data-align='start'] .inv-card__rule {
+  margin-inline: 0;
+}
+.inv-card[data-ornament='frame']::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.inv-card[data-ornament='corners']::before,
+.inv-card[data-ornament='corners']::after {
+  content: '';
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-color: var(--color-accent);
+  border-style: solid;
+  pointer-events: none;
+}
+.inv-card[data-ornament='corners']::before {
+  top: 16px;
+  left: 16px;
+  border-width: 2px 0 0 2px;
+}
+.inv-card[data-ornament='corners']::after {
+  bottom: 16px;
+  right: 16px;
+  border-width: 0 2px 2px 0;
+}
+
+/* ------------------------- details card and reply card ------------------------- */
+
+.inv-sheet {
+  --color-accent: var(--inv-sheet-accent, var(--inv-default-accent));
+  --color-on-accent: var(--inv-sheet-on-accent, var(--inv-default-on-accent));
+  --color-focus: var(--color-accent);
+  background: var(--color-sheet);
+  color: var(--color-sheet-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-8) var(--space-6);
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .inv-sheet {
+    padding: var(--space-12);
+  }
+}
+
+.inv-sheet__title {
+  font-family: var(--font-card-serif), ui-serif, serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+  margin-bottom: var(--space-6);
+}
+
+/* Details: a two-column list, the label in the body face and the fact large beside it. */
+.inv-facts {
+  display: grid;
+  margin: 0;
+}
+.inv-facts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px var(--space-6);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-sheet-rule);
+}
+.inv-facts__row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 40rem) {
+  .inv-facts__row {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+}
+.inv-facts dt {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-sheet-muted);
+}
+.inv-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inv-facts__big {
+  font-size: 19px;
+  font-weight: 600;
+}
+.inv-facts__note {
+  font-size: 15px;
+  color: var(--color-sheet-muted);
+  margin-top: 2px;
+}
+
+.inv-agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.inv-agenda li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.inv-agenda time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.inv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.inv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  border: 1.5px solid var(--color-sheet-ink);
+  background: var(--color-sheet);
+  color: var(--color-sheet-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) ease,
+    color var(--dur-micro) ease,
+    transform var(--dur-micro) ease;
+}
+.inv-btn:hover {
+  background: color-mix(in oklab, var(--color-sheet-ink) 8%, var(--color-sheet));
+}
+.inv-btn:active {
+  transform: translateY(1px);
+}
+.inv-btn[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.inv-btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.inv-btn--primary:hover {
+  background: color-mix(in oklab, var(--color-accent) 86%, var(--inv-shade));
+}
+
+/* Reply card: the signature. A slip with a stub line, set apart by a perforation. */
+.inv-reply {
+  position: relative;
+  border-top: 2px dashed var(--color-sheet-rule);
+}
+.inv-reply__by {
+  font-size: 18px;
+  margin-top: -12px;
+  margin-bottom: var(--space-6);
+}
+.inv-reply__by strong {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+/* The form inside keeps the app's controls; only its padding is taken over by the sheet. */
+.inv-reply form {
+  padding: 0 !important;
+}
+
+.inv-closed {
+  font-size: 18px;
+}
+
+.inv-footer {
+  width: fit-content;
+  max-width: var(--measure);
+  margin: var(--space-12) auto 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-sheet);
+}
+/* The reply card's labels at reading size, not form-admin size. */
+.inv-reply label {
+  font-size: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-card {
+    transform: none;
+  }
+  .inv-btn {
+    transition: none;
+  }
+}

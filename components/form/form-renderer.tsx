@@ -11,6 +11,7 @@ import { computeScore, type ScoreResult } from '@/lib/scoring';
 import type { AnswerValue, Answers, FormBranding, FormField, FormLayout, FormSchema } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { scaleBounds, validateAnswers, validateField } from '@/lib/validation';
+import { isFieldVisible } from '@/lib/rsvp';
 import { FieldInput, FieldLabel } from './field-input';
 import { FormHeader } from './form-frame';
 import { FORM_LANG_EVENT } from './powered-by';
@@ -26,6 +27,30 @@ interface Props {
   initialLanguage?: string;
   /** Builder's phone preview: always use the stacked (phone) arrangement of the Split look. */
   narrow?: boolean;
+  /** Personal guest link: who is replying, their party limit and earlier reply. */
+  guest?: GuestContext;
+  /** Invitations: what to show once the reply is in (calendar links, the meeting link). Replaces the default thank-you screen body. */
+  renderDone?: (info: DoneInfo) => ReactNode;
+  /** Invitations: drop the form's own title block (the invitation card already shows it). */
+  hideHeader?: boolean;
+}
+
+export interface GuestContext {
+  token: string;
+  partyMax: number | null;
+  /** Answers filled in from the guest list, keyed by field id. */
+  prefill: Answers;
+  /** The guest's latest reply, so they can change it. */
+  previous?: Answers;
+}
+
+export interface DoneInfo {
+  reply: string | null;
+  meetingUrl: string | null;
+  meetingDetails: string | null;
+  updated: boolean;
+  preview: boolean;
+  again: () => void;
 }
 
 /**
@@ -188,10 +213,11 @@ export function SplitPanel({
   );
 }
 
-function FormBody({ formId, title, description, schema, mode, lang, layout, picker, narrow }: Props & { lang: string; layout: FormLayout; picker: ReactNode }) {
+function FormBody({ formId, title, description, schema, mode, lang, layout, picker, narrow, guest, renderDone, hideHeader }: Props & { lang: string; layout: FormLayout; picker: ReactNode }) {
   const { t } = useI18n();
   const view = useMemo(() => localizeForm(schema, title, description ?? '', lang), [schema, title, description, lang]);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(() => ({ ...(guest?.prefill ?? {}), ...(guest?.previous ?? {}) }));
+  const [doneInfo, setDoneInfo] = useState<Omit<DoneInfo, 'again' | 'preview'> | null>(null);
   // Only *which* fields failed is stored; messages are rebuilt in the current language.
   const [invalid, setInvalid] = useState<Set<string>>(new Set());
   const [state, setState] = useState<'idle' | 'submitting' | 'done'>('idle');
@@ -200,7 +226,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ScoreResult | null>(null);
   // Responses per person: null = no limit / not known yet.
-  const limited = mode === 'live' && !!formId && (Number(schema.settings.perPersonLimit) || 0) > 0;
+  const limited = mode === 'live' && !!formId && !guest && (Number(schema.settings.perPersonLimit) || 0) > 0;
   const [blocked, setBlocked] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
 
@@ -209,7 +235,8 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
   const [step, setStep] = useState(0);
   const moved = useRef(false);
   const stepRef = useRef<HTMLDivElement>(null);
-  const fields = view.schema.fields;
+  // Questions whose condition isn't met (e.g. meal choice when not attending) are not shown.
+  const fields = view.schema.fields.filter((f) => isFieldVisible(f, answers, view.schema.fields));
   const last = Math.max(fields.length - 1, 0);
   const at = Math.min(step, last);
 
@@ -292,11 +319,11 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
   };
 
   const focusFirst = (ids: string[]) => {
-    const first = schema.fields.find((f) => ids.includes(f.id));
+    const first = fields.find((f) => ids.includes(f.id));
     if (!first) return;
     if (steps) {
       moved.current = true;
-      setStep(schema.fields.indexOf(first));
+      setStep(fields.indexOf(first));
       return;
     }
     document.getElementById(`q-${first.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -350,12 +377,14 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
       setServerError(t('Please wait for your files to finish uploading.'));
       return;
     }
-    const { valid, errors, clean } = validateAnswers(schema.fields, answers);
+    const { valid, errors, clean } = validateAnswers(schema.fields, answers, undefined, { guestMax: guest?.partyMax });
     setInvalid(new Set(Object.keys(errors)));
     if (!valid) return focusFirst(Object.keys(errors));
 
     if (mode === 'preview' || !formId) {
       setResult(schema.settings.showScore ? computeScore(schema, clean) : null);
+      const reply = typeof clean[schema.fields.find((f) => f.type === 'rsvp')?.id ?? ''] === 'string' ? (clean[schema.fields.find((f) => f.type === 'rsvp')!.id] as string) : null;
+      setDoneInfo({ reply, meetingUrl: null, meetingDetails: null, updated: false });
       setState('done');
       return;
     }
@@ -365,12 +394,17 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
       const res = await fetch(`/api/forms/${formId}/submissions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ridHeader() },
-        body: JSON.stringify({ answers, language: lang }),
+        body: JSON.stringify({ answers, language: lang, guest: guest?.token }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 409 && json.error === 'limit') {
           setBlocked(true);
+          setState('idle');
+          return;
+        }
+        if ((res.status === 409 && json.error === 'full') || (res.status === 403 && json.error === 'closed')) {
+          setServerError(t(json.message ?? 'Something went wrong. Please try again.'));
           setState('idle');
           return;
         }
@@ -388,6 +422,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
       saveRid(json.respondentId);
       if (typeof json.remaining === 'number') setRemaining(json.remaining);
       setResult(json.result ?? null);
+      setDoneInfo({ reply: json.reply ?? null, meetingUrl: json.meetingUrl ?? null, meetingDetails: json.meetingDetails ?? null, updated: !!json.updated });
       setState('done');
     } catch {
       setServerError(t('Network error — please check your connection and try again.'));
@@ -396,7 +431,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
   }
 
   const reset = () => {
-    setAnswers({});
+    setAnswers(guest ? { ...guest.prefill } : {});
     setInvalid(new Set());
     setResult(null);
     setStep(0);
@@ -439,6 +474,10 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
         </p>
       </div>,
     );
+  }
+
+  if (state === 'done' && renderDone && doneInfo) {
+    return shell(<div className="animate-fade-in">{renderDone({ ...doneInfo, preview: mode === 'preview', again: () => setState('idle') })}</div>);
   }
 
   if (state === 'done') {
@@ -485,7 +524,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
     </p>
   ) : undefined;
 
-  const header = (
+  const header = hideHeader ? null : (
     <FormHeader
       branding={schema.settings.branding}
       title={<h1 className={cn('font-bold tracking-tight text-slate-900', minimal ? 'text-3xl sm:text-4xl' : 'text-2xl')}>{formTitle}</h1>}
@@ -550,7 +589,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
         ) : (
           <div key={field.id} ref={stepRef} id={`q-${field.id}`} tabIndex={-1} className="min-h-[9rem] scroll-mt-24 animate-fade-in outline-none">
             <FieldLabel field={field} htmlFor={`in-${field.id}`} size="lg" />
-            <FieldInput field={field} value={answers[field.id]} onChange={(v) => setValue(field.id, v)} error={err ?? undefined} formId={mode === 'live' ? formId : undefined} />
+            <FieldInput field={field} value={answers[field.id]} onChange={(v) => setValue(field.id, v)} error={err ?? undefined} formId={mode === 'live' ? formId : undefined} guestMax={guest?.partyMax} />
             {err && errorLine(err)}
           </div>
         )}
@@ -599,7 +638,7 @@ function FormBody({ formId, title, description, schema, mode, lang, layout, pick
             return (
               <div key={field.id} id={`q-${field.id}`} className={cn('scroll-mt-24', minimal && 'py-8')}>
                 <FieldLabel field={field} htmlFor={`in-${field.id}`} />
-                <FieldInput field={field} value={answers[field.id]} onChange={(v) => setValue(field.id, v)} error={err ?? undefined} formId={mode === 'live' ? formId : undefined} />
+                <FieldInput field={field} value={answers[field.id]} onChange={(v) => setValue(field.id, v)} error={err ?? undefined} formId={mode === 'live' ? formId : undefined} guestMax={guest?.partyMax} />
                 {err && errorLine(err)}
               </div>
             );

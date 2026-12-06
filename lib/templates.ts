@@ -1,8 +1,10 @@
 import { DEFAULT_AGREE_LABEL, DEFAULT_SETTINGS, opt } from './fields';
 import type { FormField, FormSchema } from './types';
 import { uid } from './utils';
+import { INVITATION_TEMPLATES, type InvitationTemplateId } from './invitation-templates';
 
 export type TemplateId =
+  | InvitationTemplateId
   | 'blank'
   | 'contact'
   | 'feedback'
@@ -41,7 +43,7 @@ const PRIVACY_TERMS = `1. The information you submit is used only to handle this
 4. You may ask us at any time to see, correct, or delete the information we hold about you.
 5. By submitting this form you confirm that the information you provide is accurate and complete.`;
 
-export const TEMPLATES: FormTemplate[] = [
+const FORM_TEMPLATES: FormTemplate[] = [
   {
     id: 'blank',
     name: 'Blank form',
@@ -542,6 +544,9 @@ export const TEMPLATES: FormTemplate[] = [
   },
 ];
 
+/** Invitations first: Gatherly is for invitations; the FormCraft form templates stay for sign-up sheets and surveys. */
+export const TEMPLATES: FormTemplate[] = [...INVITATION_TEMPLATES, ...FORM_TEMPLATES];
+
 export function getTemplate(id: string | undefined) {
-  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES.find((t) => t.id === 'inv-blank')!;
 }

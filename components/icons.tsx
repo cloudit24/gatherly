@@ -25,6 +25,13 @@ import {
   Type,
   UserPlus,
   UserRoundCheck,
+  Users,
+  Heart,
+  Cake,
+  UtensilsCrossed,
+  Video,
+  Presentation,
+  MailOpen,
   type LucideIcon,
 } from 'lucide-react';
 import { useId } from 'react';
@@ -45,9 +52,17 @@ export const FIELD_ICONS: Record<FieldType, LucideIcon> = {
   scale: SlidersHorizontal,
   terms: ScrollText,
   file: Paperclip,
+  rsvp: CalendarCheck,
+  guests: Users,
 };
 
 export const TEMPLATE_ICONS: Record<TemplateId, LucideIcon> = {
+  'inv-wedding': Heart,
+  'inv-birthday': Cake,
+  'inv-dinner': UtensilsCrossed,
+  'inv-meeting': Video,
+  'inv-workshop': Presentation,
+  'inv-blank': MailOpen,
   blank: FilePlus2,
   contact: LifeBuoy,
   feedback: MessageSquareHeart,

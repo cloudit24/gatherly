@@ -10,7 +10,11 @@ export type FieldType =
   | 'rating'
   | 'scale'
   | 'terms'
-  | 'file';
+  | 'file'
+  /** Invitation reply: stored as 'yes' | 'maybe' | 'no' (see lib/rsvp.ts). */
+  | 'rsvp'
+  /** Party size: how many people are coming, the guest included. */
+  | 'guests';
 
 export interface FieldOption {
   id: string;
@@ -52,7 +56,20 @@ export interface FormField {
   maxFiles?: number;
   /** file: size limit per file in MB (1–25). */
   maxFileMb?: number;
+  /** rsvp: offer "Maybe" as a third answer. */
+  allowMaybe?: boolean;
+  /** Only ask this question when another question's answer is one of `values` (e.g. meal choice only when attending). */
+  showWhen?: FieldCondition;
+  /** Personal guest links fill this question in from the guest list. */
+  prefill?: GuestPrefill;
 }
+
+export interface FieldCondition {
+  fieldId: string;
+  values: string[];
+}
+
+export type GuestPrefill = 'name' | 'email' | 'phone';
 
 export interface FormBranding {
   /** Uploaded image (/api/uploads/…) or absolute URL. */
@@ -104,6 +121,79 @@ export interface FormSettings {
   alertDelivery?: FormAlertDelivery;
   /** Message sent to the person who filled the form. */
   confirm?: FormConfirm;
+  /** How the invitation card looks (lib/design.ts). */
+  design?: InvitationDesign;
+}
+
+/* ------------------------------- invitations ------------------------------- */
+
+export type EventKind = 'wedding' | 'party' | 'birthday' | 'meeting' | 'conference' | 'other';
+export type EventMode = 'in_person' | 'online' | 'hybrid';
+
+export interface EventVenue {
+  name?: string;
+  address?: string;
+  /** http(s) link to a map (OpenStreetMap, Google Maps, …). Nothing is embedded, so no map provider sees your guests. */
+  mapUrl?: string;
+  notes?: string;
+}
+
+export interface EventOnline {
+  /** http(s) meeting link: Zoom, Google Meet, Teams, Jitsi or any other. */
+  url?: string;
+  /** Shown on the button, e.g. "Zoom". Empty = detected from the link. */
+  provider?: string;
+  /** Meeting ID, passcode, dial-in. */
+  details?: string;
+  /** Keep the link private until the guest replies "Attending". */
+  revealAfterRsvp?: boolean;
+}
+
+export interface AgendaItem {
+  id: string;
+  /** "HH:MM" in the event's time zone. */
+  time: string;
+  title: string;
+}
+
+export interface EventDetails {
+  kind: EventKind;
+  /** Local wall time in `timezone`, "YYYY-MM-DDTHH:MM" (all-day: "YYYY-MM-DD"). */
+  start: string;
+  end?: string;
+  allDay?: boolean;
+  /** IANA time zone, e.g. "Asia/Dubai". */
+  timezone: string;
+  mode: EventMode;
+  venue?: EventVenue;
+  online?: EventOnline;
+  /** "Hosted by …" */
+  host?: string;
+  dressCode?: string;
+  agenda?: AgendaItem[];
+  /** Most people who can attend (party sizes added up); 0 / missing = no limit. */
+  capacity?: number;
+  /** Last day to reply, "YYYY-MM-DD" in the event's time zone (inclusive). */
+  rsvpBy?: string;
+}
+
+export type DesignPreset = 'letterpress' | 'garden' | 'midnight' | 'confetti' | 'memo' | 'deco';
+export type DesignFont = 'serif' | 'script' | 'sans' | 'display';
+export type DesignOrnament = 'none' | 'rule' | 'frame' | 'corners';
+
+export interface InvitationDesign {
+  preset: DesignPreset;
+  /** Overrides of the preset's colours, as #rrggbb. */
+  paper?: string;
+  ink?: string;
+  accent?: string;
+  font?: DesignFont;
+  ornament?: DesignOrnament;
+  align?: 'center' | 'start';
+  /** Photo or artwork on the card (/api/uploads/…). */
+  imageUrl?: string;
+  /** Small line above the title, e.g. "Together with their families". */
+  eyebrow?: string;
 }
 
 export type AlertChannel = 'email' | 'whatsapp' | 'telegram';
@@ -162,6 +252,8 @@ export interface FormSchema {
   settings: FormSettings;
   /** language code → translations of the form's text */
   translations?: Record<string, FormTranslation>;
+  /** Present on invitations: when and where the event happens. */
+  event?: EventDetails;
 }
 
 export type FormStatus = 'DRAFT' | 'ACTIVE';
@@ -191,6 +283,8 @@ export interface SubmissionDTO {
   score: number | null;
   maxScore: number | null;
   language: string | null;
+  /** Set when the reply came through a personal guest link. */
+  guestId?: string | null;
   createdAt: string;
 }
 
@@ -214,4 +308,27 @@ export interface HubForm {
   slug: string | null;
   port: number | null;
   customDomain: string | null;
+  /** Invitations: event start as an ISO instant (UTC) and the headline RSVP numbers. */
+  eventStart: string | null;
+  eventKind: EventKind | null;
+  rsvp: RsvpSummary | null;
+}
+
+export interface RsvpSummary {
+  /** Replies counted (latest per guest link, every open-link reply). */
+  replies: number;
+  attending: number;
+  maybe: number;
+  declined: number;
+  /** People coming: party sizes of "attending" replies added up. */
+  headcount: number;
+  /** People who might come: party sizes of "maybe" replies. */
+  maybeHeadcount: number;
+  /** Guests on the guest list. */
+  invited: number;
+  /** Guests on the list who haven't replied yet. */
+  pending: number;
+  /** Guests who opened their personal link. */
+  opened: number;
+  capacity: number | null;
 }

@@ -23,14 +23,15 @@ const TABLES = {
   user: ['id', 'username', 'email', 'name', 'avatarUrl', 'language', 'theme', 'passwordHash', 'role', 'formScope', 'active', 'notifyEmail', 'telegramChatId', 'emailNotifications', 'telegramNotifications', 'notifyAllForms', 'notifyFormIds', 'notifyEvents', 'forcedNotify', 'lastLoginAt', 'totpSecret', 'totpEnabled', 'totpLastStep', 'emailOtpEnabled', 'recoveryCodes', 'whatsappNumber', 'whatsappNotifications', 'whatsappAttach', 'whatsappOtpEnabled', 'telegramOtpEnabled', 'require2fa', 'createdAt', 'updatedAt'],
   form: ['id', 'title', 'description', 'category', 'tags', 'status', 'schema', 'slug', 'port', 'customDomain', 'createdById', 'createdAt', 'updatedAt'],
   formAccess: ['userId', 'formId'],
-  submission: ['id', 'formId', 'data', 'score', 'maxScore', 'language', 'respondentId', 'ipHash', 'createdAt'],
+  submission: ['id', 'formId', 'data', 'score', 'maxScore', 'language', 'respondentId', 'ipHash', 'guestId', 'createdAt'],
+  guest: ['id', 'formId', 'name', 'email', 'phone', 'group', 'partyMax', 'token', 'notes', 'openedAt', 'invitedAt', 'respondedAt', 'createdAt', 'updatedAt'],
   setting: ['key', 'value', 'updatedAt'],
   notificationLog: ['id', 'channel', 'target', 'subject', 'status', 'error', 'createdAt'],
   appMeta: ['key', 'value'],
   trashItem: ['id', 'kind', 'formId', 'itemId', 'title', 'count', 'data', 'deletedById', 'deletedByName', 'deletedAt'],
 } as const;
 type Table = keyof typeof TABLES;
-const DATE_FIELDS = new Set(['createdAt', 'updatedAt', 'lastLoginAt', 'deletedAt']);
+const DATE_FIELDS = new Set(['createdAt', 'updatedAt', 'lastLoginAt', 'deletedAt', 'openedAt', 'invitedAt', 'respondedAt']);
 
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -73,11 +74,12 @@ async function readResponseFiles(): Promise<NonNullable<BackupFile['responseFile
 }
 
 export async function createSystemBackup({ includeUploads = true }: { includeUploads?: boolean } = {}): Promise<{ buffer: Buffer; counts: BackupFile['counts'] }> {
-  const [user, form, formAccess, submission, setting, notificationLog, appMeta, trashItem] = await Promise.all([
+  const [user, form, formAccess, submission, guest, setting, notificationLog, appMeta, trashItem] = await Promise.all([
     prisma.user.findMany(),
     prisma.form.findMany(),
     prisma.formAccess.findMany(),
     prisma.submission.findMany(),
+    prisma.guest.findMany(),
     prisma.setting.findMany(),
     prisma.notificationLog.findMany(),
     prisma.appMeta.findMany(),
@@ -95,7 +97,7 @@ export async function createSystemBackup({ includeUploads = true }: { includeUpl
 
   const responseFiles = includeUploads ? await readResponseFiles() : [];
 
-  const tables = { user, form, formAccess, submission, setting, notificationLog, appMeta, trashItem } as unknown as BackupFile['tables'];
+  const tables = { user, form, formAccess, submission, guest, setting, notificationLog, appMeta, trashItem } as unknown as BackupFile['tables'];
   const counts = { ...Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length])), uploads: uploads.length, responseFiles: responseFiles.length } as BackupFile['counts'];
   const file: BackupFile = { format: BACKUP_FORMAT, version: BACKUP_VERSION, createdAt: new Date().toISOString(), provider: dbProvider(), counts, tables, uploads, responseFiles };
   return { buffer: gzipSync(Buffer.from(JSON.stringify(file)), { level: 9 }), counts };
@@ -148,6 +150,7 @@ export async function restoreSystemBackup(b: BackupFile) {
     async (tx) => {
       // Children first, then parents.
       await tx.submission.deleteMany();
+      await tx.guest.deleteMany();
       await tx.formAccess.deleteMany();
       await tx.session.deleteMany();
       await tx.notificationLog.deleteMany();
@@ -161,6 +164,7 @@ export async function restoreSystemBackup(b: BackupFile) {
       for (const c of chunks(rows('user'))) await tx.user.createMany({ data: c as any });
       for (const c of chunks(rows('form'))) await tx.form.createMany({ data: c as any });
       for (const c of chunks(rows('formAccess'))) await tx.formAccess.createMany({ data: c as any });
+      for (const c of chunks(rows('guest'))) await tx.guest.createMany({ data: c as any });
       for (const c of chunks(rows('submission'))) await tx.submission.createMany({ data: c as any });
       for (const c of chunks(rows('setting'))) await tx.setting.createMany({ data: c as any });
       for (const c of chunks(rows('notificationLog'))) await tx.notificationLog.createMany({ data: c as any });

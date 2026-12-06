@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import { canCreateForms, forbidden, formWhere, getCurrentUser, unauthorized } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { newFormLinks } from '@/lib/form-links';
-import { isValidSchema, normalizeTags, sanitizeLayout, toFormDTO } from '@/lib/forms';
+import { isValidSchema, normalizeTags, sanitizeLayout, toFormDTO, sanitizeInvitation } from '@/lib/forms';
 import { syncPortListeners } from '@/lib/port-router';
 import { getTemplate } from '@/lib/templates';
+import { isTimeZone } from '@/lib/calendar';
 import { notifyFormEvent } from '@/lib/activity';
 import { sanitizeFormNotify } from '@/lib/form-alerts';
 import { getSettings } from '@/lib/settings';
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
   }
   // Form look chosen in the "Create a new form" picker (body.layout), else whatever the schema carries.
   schema.settings = { ...schema.settings, layout: sanitizeLayout(body.layout ?? schema.settings?.layout) };
+  // New invitations start in the creator's own time zone (sent by their browser).
+  if (schema.event && schema.event.timezone === 'UTC' && isTimeZone(body.timezone)) schema.event = { ...schema.event, timezone: body.timezone };
 
   const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 200) : template.title;
   const form = await prisma.form.create({
@@ -48,7 +51,7 @@ export async function POST(req: Request) {
       category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : template.category,
       tags: JSON.stringify(normalizeTags(body.tags ?? template.tags)),
       status: 'DRAFT',
-      schema: JSON.stringify(schema),
+      schema: JSON.stringify(sanitizeInvitation(schema)),
       createdById: me.id,
       // Editors limited to selected forms automatically get access to what they create.
       access: me.role !== 'ADMIN' && me.formScope === 'SELECTED' ? { create: { userId: me.id } } : undefined,

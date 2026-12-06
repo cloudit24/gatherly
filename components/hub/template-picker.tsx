@@ -19,7 +19,7 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
   const router = useRouter();
   const toast = useToast();
   const t = useT();
-  const [selected, setSelected] = useState<TemplateId>('contact');
+  const [selected, setSelected] = useState<TemplateId>('inv-wedding');
   const [creating, setCreating] = useState<TemplateId | null>(null);
   // Form look for the new form (changeable later in the builder's form settings).
   const [layout, setLayout] = useState<FormLayout>('classic');
@@ -46,7 +46,7 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
       const res = await fetch('/api/forms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateId: id, layout }),
+        body: JSON.stringify({ templateId: id, layout, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => null);

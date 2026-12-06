@@ -1,4 +1,4 @@
-import type { Form, FormAccess, Submission } from '@prisma/client';
+import type { Form, FormAccess, Guest, Submission } from '@prisma/client';
 import { prisma } from './db';
 import { backfillLinks } from './form-links';
 import { parseSchema } from './forms';
@@ -20,6 +20,8 @@ interface FormSnapshot {
   form: Row<Form>;
   submissions: Row<Submission>[];
   access: FormAccess[];
+  /** Guest list (missing in Trash items from before invitations). */
+  guests?: (Row<Guest> & { openedAt?: string | null; invitedAt?: string | null; respondedAt?: string | null })[];
 }
 interface SubmissionSnapshot {
   submission: Row<Submission>;
@@ -44,13 +46,13 @@ const who = (me: SessionUser) => ({ deletedById: me.id, deletedByName: me.name |
 
 /** Moves a form (with all its responses and its access list) to the Trash. Returns the deleted form. */
 export async function trashForm(formId: string, me: SessionUser) {
-  const form = await prisma.form.findUnique({ where: { id: formId }, include: { submissions: true, access: true } });
+  const form = await prisma.form.findUnique({ where: { id: formId }, include: { submissions: true, access: true, guests: true } });
   if (!form) return null;
-  const { submissions, access, ...row } = form;
+  const { submissions, access, guests, ...row } = form;
   await prisma.$transaction([
     prisma.trashItem.create({
       // Dates become ISO strings in the JSON copy (FormSnapshot).
-      data: { kind: 'form', formId, itemId: formId, title: form.title, count: submissions.length, data: JSON.stringify({ form: row, submissions, access }), ...who(me) },
+      data: { kind: 'form', formId, itemId: formId, title: form.title, count: submissions.length, data: JSON.stringify({ form: row, submissions, access, guests }), ...who(me) },
     }),
     prisma.form.delete({ where: { id: formId } }),
   ]);
@@ -129,7 +131,7 @@ export async function restoreTrashItem(id: string) {
       prisma.submission.upsert({
         where: { id: s.id },
         update: {},
-        create: { id: s.id, formId: s.formId, data: s.data, score: s.score, maxScore: s.maxScore, language: s.language, respondentId: s.respondentId, ipHash: s.ipHash, createdAt: date(s.createdAt) },
+        create: { id: s.id, formId: s.formId, data: s.data, score: s.score, maxScore: s.maxScore, language: s.language, respondentId: s.respondentId, ipHash: s.ipHash, guestId: s.guestId ?? null, createdAt: date(s.createdAt) },
       }),
       prisma.trashItem.delete({ where: { id } }),
     ]);
@@ -168,7 +170,14 @@ export async function restoreTrashItem(id: string) {
     const subs = snap.submissions;
     for (let i = 0; i < subs.length; i += 500) {
       await tx.submission.createMany({
-        data: subs.slice(i, i + 500).map((s) => ({ id: s.id, formId: f.id, data: s.data, score: s.score, maxScore: s.maxScore, language: s.language, respondentId: s.respondentId, ipHash: s.ipHash, createdAt: date(s.createdAt) })),
+        data: subs.slice(i, i + 500).map((s) => ({ id: s.id, formId: f.id, data: s.data, score: s.score, maxScore: s.maxScore, language: s.language, respondentId: s.respondentId, ipHash: s.ipHash, guestId: s.guestId ?? null, createdAt: date(s.createdAt) })),
+      });
+    }
+    const guests = snap.guests ?? [];
+    const opt = (d: string | null | undefined) => (d ? date(d) : null);
+    for (let i = 0; i < guests.length; i += 500) {
+      await tx.guest.createMany({
+        data: guests.slice(i, i + 500).map((g) => ({ id: g.id, formId: f.id, name: g.name, email: g.email, phone: g.phone, group: g.group, partyMax: g.partyMax, token: g.token, notes: g.notes, openedAt: opt(g.openedAt), invitedAt: opt(g.invitedAt), respondedAt: opt(g.respondedAt), createdAt: date(g.createdAt) })),
       });
     }
     const access = snap.access.filter((a) => users.has(a.userId));

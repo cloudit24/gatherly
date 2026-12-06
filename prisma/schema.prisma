@@ -32,6 +32,7 @@ model Form {
   updatedAt   DateTime     @updatedAt
   submissions Submission[]
   access      FormAccess[]
+  guests      Guest[]
 
   @@index([updatedAt])
   @@index([slug])
@@ -51,11 +52,41 @@ model Submission {
   respondentId String?
   /// HMAC of the submitter's IP address (never the IP itself)
   ipHash    String?
+  /// Guest-list entry when the reply came through a personal invitation link (no relation: deleting a guest keeps the reply)
+  guestId   String?
   createdAt DateTime @default(now())
 
   @@index([formId, createdAt])
   @@index([formId, respondentId])
   @@index([formId, ipHash])
+  @@index([formId, guestId])
+}
+
+/// Someone on an invitation's guest list. Each guest gets a personal link (/f/<slug>?g=<token>)
+/// that fills in their name, limits their party size and lets them change their reply later.
+model Guest {
+  id          String    @id @default(cuid())
+  formId      String
+  form        Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+  name        String
+  email       String?
+  phone       String?
+  /// Free label to sort guests: "Bride's family", "Table 4", "Team A"
+  group       String    @default("")
+  /// Most people this guest may bring, themselves included (null = the party-size question's maximum)
+  partyMax    Int?
+  /// Random secret in the personal link
+  token       String    @unique
+  notes       String    @default("")
+  /// First time the personal link was opened
+  openedAt    DateTime?
+  /// Last time the invitation was sent by email / WhatsApp from Gatherly
+  invitedAt   DateTime?
+  respondedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([formId])
 }
 
 model User {

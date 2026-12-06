@@ -13,7 +13,13 @@ import { dirOf, makeT } from '@/lib/i18n';
 import { formLayout, LAYOUT_PAGE } from '@/lib/form-layout';
 import { getSettings } from '@/lib/settings';
 import { accentVars } from '@/lib/theme';
-import { cn } from '@/lib/utils';
+import { cn, safeJson } from '@/lib/utils';
+import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
+import { InvitationView } from '@/components/invitation/invitation-view';
+import { rsvpClosed, type CalendarEntry } from '@/lib/calendar';
+import { findGuest } from '@/lib/guests';
+import type { Answers, FormDTO } from '@/lib/types';
+import '../../invitation.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +34,10 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return { title: form?.title ?? 'Form not found', description: form?.description };
 }
 
-export default async function PublicFormPage({ params, searchParams }: { params: { id: string }; searchParams: { preview?: string; lang?: string } }) {
+export default async function PublicFormPage({ params, searchParams }: { params: { id: string }; searchParams: { preview?: string; lang?: string; g?: string } }) {
   const form = await load(params.id);
   if (!form) notFound();
+  if (form.schema.event) return <InvitationPage form={form} searchParams={searchParams} />;
   // Draft previews are only shown to signed-in users who can see the form.
   const viewer = searchParams.preview === '1' ? await getCurrentUser() : null;
   const preview = !!viewer && canViewForm(viewer, form.id);
@@ -74,6 +81,59 @@ export default async function PublicFormPage({ params, searchParams }: { params:
         <div className="flex-1" />
         <PoweredBy initialLang={lang} footerText={app.footerText} footerUrl={app.footerUrl || undefined} logoUrl={app.logoUrl || undefined} />
       </div>
+    </main>
+  );
+}
+
+/** Invitations: the card, the details card and the reply card (see app/invitation.css). */
+async function InvitationPage({ form, searchParams }: { form: FormDTO; searchParams: { preview?: string; lang?: string; g?: string } }) {
+  const viewer = searchParams.preview === '1' ? await getCurrentUser() : null;
+  const preview = !!viewer && canViewForm(viewer, form.id);
+  const { app } = await getSettings();
+  const event = form.schema.event!;
+  const langs = formLanguages(form.schema);
+  const lang = searchParams.lang && langs.includes(searchParams.lang) ? searchParams.lang : langs[0];
+  const t = makeT(lang);
+
+  // Personal link: remember the first visit, fill in what the guest list knows, and load their earlier reply.
+  const guestRow = await findGuest(form.id, searchParams.g);
+  let guest: (import('@/components/form/form-renderer').GuestContext & { name: string }) | undefined;
+  if (guestRow) {
+    if (!guestRow.openedAt && !preview) await prisma.guest.update({ where: { id: guestRow.id }, data: { openedAt: new Date() } });
+    const earlier = await prisma.submission.findFirst({ where: { formId: form.id, guestId: guestRow.id }, orderBy: { createdAt: 'desc' } });
+    const prefill: Answers = {};
+    for (const f of form.schema.fields) {
+      const v = f.prefill === 'name' ? guestRow.name : f.prefill === 'email' ? guestRow.email : f.prefill === 'phone' ? guestRow.phone : null;
+      if (v) prefill[f.id] = v;
+    }
+    guest = { token: guestRow.token, partyMax: guestRow.partyMax, prefill, previous: earlier ? safeJson<Answers>(earlier.data, {}) : undefined, name: guestRow.name };
+  }
+
+  const closed = form.status !== 'ACTIVE' && !preview;
+  const closedMessage = closed ? t('This invitation is not taking replies right now.') : rsvpClosed(event) && !preview ? t('Replies for this invitation are closed.') : null;
+  const entry: CalendarEntry = { uid: form.id, title: form.title, description: form.description, event };
+
+  return (
+    <main className="inv-page" style={designVars(form.schema.settings.design, event)} dir={dirOf(lang)} lang={lang}>
+      <div className="inv-stack">
+        {preview && form.status !== 'ACTIVE' && <p className="inv-sheet light">{t('Previewing a draft. Publish the form to start accepting responses.')}</p>}
+        <InvitationCard title={form.title} description={form.description} event={event} design={form.schema.settings.design} locale={lang} />
+        <InvitationView
+          formId={form.id}
+          title={form.title}
+          schema={publicSchema(form.schema)}
+          mode={preview ? 'preview' : 'live'}
+          locale={lang}
+          initialLanguage={searchParams.lang}
+          guest={guest}
+          closedMessage={closedMessage}
+          entry={entry}
+          icsHref={`/api/forms/${form.id}/ics`}
+        />
+      </div>
+      <footer className="inv-footer light">
+        <PoweredBy initialLang={lang} footerText={app.footerText} footerUrl={app.footerUrl || undefined} logoUrl={app.logoUrl || undefined} />
+      </footer>
     </main>
   );
 }

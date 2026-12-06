@@ -3,11 +3,13 @@ import { TERMS_AGREED } from './fields';
 import { fileRefs } from './files';
 import { formatDate } from './utils';
 import { scaleBounds } from './validation';
+import { rsvpLabel } from './rsvp';
 
 /** Human-readable string for an answer cell. */
 export function formatAnswer(field: FormField, value: AnswerValue | undefined, locale?: string): string {
   if (value === undefined || value === null || value === '') return '';
   if (field.type === 'file') return fileRefs(value).map((r) => r.name).join(', ');
+  if (field.type === 'rsvp') return rsvpLabel(field, value);
   if (Array.isArray(value)) return value.join(', ');
   if (field.type === 'date' && typeof value === 'string') return formatDate(value, locale);
   if (field.type === 'rating' || field.type === 'scale') return `${value} / ${scaleBounds(field).max}`;
@@ -43,6 +45,7 @@ export function toCSV(fields: FormField[], rows: SubmissionDTO[], quiz: boolean,
         const v = r.data[f.id];
         if (f.type === 'terms') return v === TERMS_AGREED ? 'Agreed' : '';
         if (f.type === 'file') return fileRefs(v).map((x) => x.name).join('; ');
+        if (f.type === 'rsvp') return rsvpLabel(f, v);
         return Array.isArray(v) ? v.join('; ') : v === undefined ? '' : String(v);
       }),
     ]

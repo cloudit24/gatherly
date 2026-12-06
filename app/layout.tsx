@@ -9,6 +9,7 @@ import { dirOf } from '@/lib/i18n';
 import { getLocale, getThemePref } from '@/lib/i18n/server';
 import { getSettings } from '@/lib/settings';
 import { accentCss } from '@/lib/theme';
+import { cardFontVars } from './card-fonts';
 import './globals.css';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [{ app }, user, locale, theme] = await Promise.all([getSettings(), getCurrentUser(), getLocale(), getThemePref()]);
   return (
     // "system" leaves the class off so prefers-color-scheme decides; light/dark force it.
-    <html lang={locale} dir={dirOf(locale)} className={theme === 'system' ? undefined : theme} suppressHydrationWarning>
+    <html lang={locale} dir={dirOf(locale)} className={[cardFontVars, theme === 'system' ? '' : theme].filter(Boolean).join(' ')} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: accentCss(app.accent) }} />
       </head>

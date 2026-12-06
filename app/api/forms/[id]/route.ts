@@ -3,7 +3,7 @@ import { canEditForm, canViewForm, forbidden, getCurrentUser, unauthorized } fro
 import { prisma } from '@/lib/db';
 import { DOMAIN_RE, nextFreePort, portRange, SLUG_RE } from '@/lib/form-links';
 import { syncPortListeners } from '@/lib/port-router';
-import { isValidSchema, normalizeTags, sanitizeBranding, sanitizeLayout, toFormDTO } from '@/lib/forms';
+import { isValidSchema, normalizeTags, sanitizeBranding, sanitizeLayout, toFormDTO, sanitizeInvitation } from '@/lib/forms';
 import { formAudience, notifyFormEvent } from '@/lib/activity';
 import { trashForm } from '@/lib/trash';
 import { sanitizeFormNotify } from '@/lib/form-alerts';
@@ -45,7 +45,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
       layout: sanitizeLayout(schema.settings?.layout),
       ...sanitizeFormNotify(schema.settings as unknown as Record<string, unknown>, schema.fields, whatsapp.defaultCountryCode),
     };
-    data.schema = JSON.stringify(schema);
+    data.schema = JSON.stringify(sanitizeInvitation(schema));
   }
 
   // Public link, dedicated port and custom domain.

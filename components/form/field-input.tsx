@@ -1,12 +1,13 @@
 'use client';
 
-import { Check, ChevronDown, ExternalLink, Star } from 'lucide-react';
+import { Check, ChevronDown, ExternalLink, Minus, Plus, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '@/components/i18n';
 import { DEFAULT_AGREE_LABEL, safeTermsUrl, TERMS_AGREED } from '@/lib/fields';
 import { cn } from '@/lib/utils';
 import type { AnswerValue, FormField } from '@/lib/types';
 import { scaleBounds } from '@/lib/validation';
+import { partyBounds, rsvpOptions } from '@/lib/rsvp';
 import { FileInput } from './file-input';
 
 interface Props {
@@ -17,10 +18,12 @@ interface Props {
   disabled?: boolean;
   /** Live forms: file uploads go to this form. Omit in previews (files then stay in the browser). */
   formId?: string;
+  /** Party-size limit from a personal guest link. */
+  guestMax?: number | null;
 }
 
 /** Renders the interactive control for a single field. */
-export function FieldInput({ field, value, onChange, error, disabled, formId }: Props) {
+export function FieldInput({ field, value, onChange, error, disabled, formId, guestMax }: Props) {
   const t = useT();
   const inputId = `in-${field.id}`;
   const errorCls = error ? 'input-error' : '';
@@ -180,6 +183,68 @@ export function FieldInput({ field, value, onChange, error, disabled, formId }: 
               <span className="text-end">{field.maxLabel}</span>
             </div>
           )}
+        </div>
+      );
+    }
+
+    case 'rsvp':
+      return (
+        // One large choice per reply, like ticking a box on a printed reply card.
+        <div id={inputId} role="radiogroup" aria-invalid={!!error} className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+          {rsvpOptions(field).map((o) => {
+            const on = str === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                disabled={disabled}
+                onClick={() => onChange(o.id)}
+                className={cn(
+                  'flex min-h-[3.25rem] items-center gap-3 rounded-lg border px-4 py-3 text-start text-base font-semibold transition-colors duration-150',
+                  on ? 'border-brand-600 bg-brand-600 text-onaccent' : 'border-slate-300 bg-white text-slate-900 hover:border-slate-500',
+                  error && !on && 'border-rose-300',
+                )}
+              >
+                <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-current' : 'border-slate-400')}>
+                  {on && <span className="h-2.5 w-2.5 rounded-full bg-current" />}
+                </span>
+                {o.display || o.label}
+              </button>
+            );
+          })}
+        </div>
+      );
+
+    case 'guests': {
+      const { min, max } = partyBounds(field, guestMax);
+      const n = Number.isFinite(Number(value)) && value !== undefined && value !== '' ? Number(value) : null;
+      const set = (v: number) => onChange(Math.min(max, Math.max(min, v)));
+      return (
+        <div className="flex items-center gap-3">
+          <div className="inline-flex items-stretch overflow-hidden rounded-lg border border-slate-300 bg-white">
+            <button type="button" onClick={() => set((n ?? min + 1) - 1)} disabled={disabled || (n ?? min) <= min} aria-label={t('Fewer people')} className="flex w-12 items-center justify-center text-slate-700 transition-colors duration-150 hover:bg-slate-100 disabled:opacity-40">
+              <Minus className="h-4 w-4" />
+            </button>
+            <input
+              id={inputId}
+              type="number"
+              inputMode="numeric"
+              min={min}
+              max={max}
+              value={n ?? ''}
+              placeholder="1"
+              disabled={disabled}
+              aria-invalid={!!error}
+              onChange={(e) => (e.target.value === '' ? onChange('') : set(Math.floor(Number(e.target.value))))}
+              className="w-16 border-x border-slate-300 bg-white py-3 text-center text-lg font-semibold tabular-nums text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            />
+            <button type="button" onClick={() => set((n ?? min - 1) + 1)} disabled={disabled || (n ?? 0) >= max} aria-label={t('More people')} className="flex w-12 items-center justify-center text-slate-700 transition-colors duration-150 hover:bg-slate-100 disabled:opacity-40">
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+          <span className="text-sm text-slate-600">{max === 1 ? t('Just you') : t('Up to {n}, you included', { n: max })}</span>
         </div>
       );
     }

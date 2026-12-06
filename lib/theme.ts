@@ -38,3 +38,18 @@ export function accentCss(key: string) {
   const palette = ACCENTS[(key in ACCENTS ? key : 'wine') as AccentKey];
   return `:root{${SHADES.map((s, i) => `--brand-${s}:${rgb(palette[i])};`).join('')}}`;
 }
+
+/** A brand scale (--brand-50 … 950) built from one hex colour, so an invitation's reply form matches its card accent. */
+export function accentVarsFromHex(hex: string): Record<string, string> {
+  const base = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  if (base.some((n) => Number.isNaN(n))) return {};
+  // 600 is the colour itself; lighter shades mix toward white, darker toward black.
+  const mix = [0.95, 0.88, 0.75, 0.55, 0.35, 0.15, 0, -0.18, -0.34, -0.5, -0.7];
+  return Object.fromEntries(
+    SHADES.map((s, i) => {
+      const m = mix[i];
+      const c = base.map((v) => Math.round(m >= 0 ? v + (255 - v) * m : v * (1 + m)));
+      return [`--brand-${s}`, c.join(' ')];
+    }),
+  );
+}

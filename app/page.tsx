@@ -3,6 +3,7 @@ import { canCreateForms, canEditForm, formWhere, requireUser } from '@/lib/auth'
 import { prisma } from '@/lib/db';
 import { portRange } from '@/lib/form-links';
 import { parseSchema } from '@/lib/forms';
+import { eventStartIso, rsvpSummaries } from '@/lib/invitations';
 import { ensureSeeded } from '@/lib/seed';
 import type { HubForm } from '@/lib/types';
 import { safeJson } from '@/lib/utils';
@@ -41,8 +42,11 @@ export default async function HubPage() {
   }
   const lastAt = new Map(latest.map((l) => [l.formId, l._max.createdAt]));
 
-  const data: HubForm[] = forms.map((f) => {
-    const schema = parseSchema(f.schema);
+  const parsed = forms.map((f) => ({ id: f.id, schema: parseSchema(f.schema) }));
+  const summaries = await rsvpSummaries(parsed);
+
+  const data: HubForm[] = forms.map((f, i) => {
+    const schema = parsed[i].schema;
     return {
       id: f.id,
       title: f.title,
@@ -61,6 +65,9 @@ export default async function HubPage() {
       slug: f.slug,
       port: f.port,
       customDomain: f.customDomain,
+      eventStart: eventStartIso(schema),
+      eventKind: schema.event?.kind ?? null,
+      rsvp: summaries.get(f.id) ?? null,
     };
   });
 

@@ -27,6 +27,7 @@ function allowed(method: string, path: string, formId: string) {
   if (path.startsWith('/_next/') || path.startsWith('/api/uploads/') || path === '/logo.svg' || path === '/favicon.ico') return true;
   if (method === 'POST' && (path === `/api/forms/${formId}/submissions` || path === `/api/forms/${formId}/files`)) return true;
   if (method === 'GET' && path === `/api/forms/${formId}/respondent`) return true;
+  if (method === 'GET' && path === `/api/forms/${formId}/ics`) return true;
   return false;
 }
 

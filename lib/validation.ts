@@ -2,6 +2,7 @@ import { format, type TFn } from './i18n';
 import { TERMS_AGREED } from './fields';
 import { extAllowed, extOf, fileLimits, parseFileRef } from './files';
 import type { AnswerValue, Answers, FormField } from './types';
+import { isFieldVisible, partyBounds, rsvpOptions } from './rsvp';
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHARS_RE = /^\+?[\d\s\-().]+$/;
@@ -28,9 +29,10 @@ export function scaleBounds(field: FormField) {
 }
 
 /** Returns an error message, or null when the value is acceptable. `t` translates it (English by default, as the API uses). */
-export function validateField(field: FormField, value: AnswerValue | undefined, t: TFn = format): string | null {
+export function validateField(field: FormField, value: AnswerValue | undefined, t: TFn = format, guestMax?: number | null): string | null {
   if (isEmpty(value)) {
     if (!field.required) return null;
+    if (field.type === 'rsvp') return t('Please let us know if you can come.');
     return field.type === 'terms' ? t('You must accept the terms to continue.') : t('This field is required.');
   }
   const labels = new Set((field.options ?? []).map((o) => o.label));
@@ -75,6 +77,13 @@ export function validateField(field: FormField, value: AnswerValue | undefined, 
       if (new Set(value).size !== value.length) return t('One of the files is invalid. Please upload it again.');
       return null;
     }
+    case 'rsvp':
+      return typeof value === 'string' && rsvpOptions(field).some((o) => o.id === value) ? null : t('Choose one of the options.');
+    case 'guests': {
+      const n = Number(value);
+      const { min, max } = partyBounds(field, guestMax);
+      return Number.isInteger(n) && n >= min && n <= max ? null : t('Choose a value from {min} to {max}.', { min, max });
+    }
   }
 }
 
@@ -86,15 +95,17 @@ export function validateAnswers(
   fields: FormField[],
   answers: Answers,
   t: TFn = format,
-  /** Server only: whether an uploaded file (stored name) exists in this form's folder. */
-  opts: { fileExists?: (stored: string) => boolean } = {},
+  /** Server only: whether an uploaded file (stored name) exists in this form's folder. `guestMax`: party-size limit of a personal guest link. */
+  opts: { fileExists?: (stored: string) => boolean; guestMax?: number | null } = {},
 ) {
   const errors: Record<string, string> = {};
   const clean: Answers = {};
   for (const field of fields) {
+    // Questions hidden by their condition (e.g. meal choice when not attending) are neither checked nor kept.
+    if (!isFieldVisible(field, answers, fields)) continue;
     let value = answers[field.id];
     if (typeof value === 'string') value = value.trim();
-    let error = validateField(field, value, t);
+    let error = validateField(field, value, t, opts.guestMax);
     if (!error && field.type === 'file' && opts.fileExists && Array.isArray(value)) {
       if (!value.every((v) => opts.fileExists!(parseFileRef(v)!.stored))) error = t('One of the files is missing. Please upload it again.');
     }
@@ -105,5 +116,5 @@ export function validateAnswers(
 }
 
 function isNumericField(f: FormField) {
-  return f.type === 'rating' || f.type === 'scale';
+  return f.type === 'rating' || f.type === 'scale' || f.type === 'guests';
 }

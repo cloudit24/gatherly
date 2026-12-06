@@ -3,6 +3,8 @@ import { newFormLinks } from './form-links';
 import { syncPortListeners } from './port-router';
 import { computeScore } from './scoring';
 import { TEMPLATES } from './templates';
+import { newGuestToken } from './guests';
+import { isFieldVisible } from './rsvp';
 import type { Answers, FormField, FormSchema } from './types';
 
 const SEED_KEY = 'demo_seeded';
@@ -29,11 +31,13 @@ async function seed() {
     return;
   }
 
-  const plan: Record<string, { status: 'ACTIVE' | 'DRAFT'; responses: number; ageDays: number }> = {
-    contact: { status: 'ACTIVE', responses: 46, ageDays: 40 },
-    feedback: { status: 'ACTIVE', responses: 128, ageDays: 30 },
-    event: { status: 'ACTIVE', responses: 63, ageDays: 21 },
-    quiz: { status: 'DRAFT', responses: 18, ageDays: 9 },
+  // Demo invitations: a wedding with a guest list, a party on an open link, an online meeting, and one plain form.
+  const plan: Record<string, { status: 'ACTIVE' | 'DRAFT'; responses: number; ageDays: number; guests?: number }> = {
+    'inv-wedding': { status: 'ACTIVE', responses: 31, ageDays: 20, guests: 48 },
+    'inv-birthday': { status: 'ACTIVE', responses: 14, ageDays: 6 },
+    'inv-meeting': { status: 'ACTIVE', responses: 9, ageDays: 3 },
+    'inv-workshop': { status: 'DRAFT', responses: 0, ageDays: 1 },
+    contact: { status: 'ACTIVE', responses: 12, ageDays: 40 },
   };
 
   for (const template of TEMPLATES) {
@@ -53,9 +57,26 @@ async function seed() {
         createdAt: created,
       },
     });
+    // Guest list: the first `responses` guests have replied through their personal link.
+    const guests = await Promise.all(
+      Array.from({ length: p.guests ?? 0 }, (_, i) =>
+        prisma.guest.create({
+          data: {
+            formId: form.id,
+            name: `${FIRST[i % FIRST.length]} ${LAST[(i * 5) % LAST.length]}`,
+            group: pick(["Bride's family", "Groom's family", 'Friends', 'Work']),
+            partyMax: pick([1, 2, 2, 2]),
+            token: newGuestToken(),
+            openedAt: i < (p.responses ?? 0) + 6 ? created : null,
+            respondedAt: i < (p.responses ?? 0) ? new Date() : null,
+          },
+        }),
+      ),
+    );
     await prisma.submission.createMany({
-      data: Array.from({ length: p.responses }, () => {
-        const answers = fakeAnswers(schema);
+      data: Array.from({ length: p.responses }, (_, i) => {
+        const guest = guests[i];
+        const answers = fakeAnswers(schema, guest ? { name: guest.name, partyMax: guest.partyMax } : undefined);
         const result = computeScore(schema, answers);
         // Skew timestamps toward recent days so sparklines look alive.
         const ago = Math.pow(Math.random(), 1.6) * p.ageDays * 86_400_000;
@@ -64,6 +85,7 @@ async function seed() {
           data: JSON.stringify(answers),
           score: result?.score ?? null,
           maxScore: result?.maxScore ?? null,
+          guestId: guest?.id ?? null,
           createdAt: new Date(Date.now() - ago),
         };
       }),
@@ -106,12 +128,15 @@ const weighted = <T,>(arr: T[], weights: number[]) => {
   return arr[arr.length - 1];
 };
 
-function fakeAnswers(schema: FormSchema): Answers {
-  const first = pick(FIRST);
-  const last = pick(LAST);
+function fakeAnswers(schema: FormSchema, guest?: { name: string; partyMax: number | null }): Answers {
+  const [first, last] = guest ? guest.name.split(' ') : [pick(FIRST), pick(LAST)];
   const out: Answers = {};
   for (const field of schema.fields) {
-    const v = fakeValue(field, first, last, schema.settings.quiz);
+    // Questions hidden by the reply so far (party size when declining) stay empty, as on the real form.
+    if (!isFieldVisible(field, out, schema.fields)) continue;
+    let v = fakeValue(field, first, last, schema.settings.quiz);
+    if (field.type === 'guests' && guest?.partyMax && typeof v === 'number') v = Math.min(v, guest.partyMax);
+    if (field.prefill === 'name' && guest) v = guest.name;
     if (v !== undefined && v !== '') out[field.id] = v;
   }
   return out;
@@ -152,6 +177,12 @@ function fakeValue(field: FormField, first: string, last: string, quiz: boolean)
     }
     case 'rating':
       return weighted([1, 2, 3, 4, 5], [1, 1, 3, 6, 5]);
+    case 'rsvp':
+      return field.allowMaybe ? weighted(['yes', 'maybe', 'no'], [7, 2, 2]) : weighted(['yes', 'no'], [8, 2]);
+    case 'guests': {
+      const max = Math.max(1, field.max ?? 4);
+      return weighted(Array.from({ length: max }, (_, i) => i + 1), Array.from({ length: max }, (_, i) => (i === 1 ? 5 : i === 0 ? 4 : 1)));
+    }
     case 'scale': {
       const values = Array.from({ length: (field.max ?? 10) - (field.min ?? 1) + 1 }, (_, i) => (field.min ?? 1) + i);
       return weighted(values, values.map((v) => (v >= 9 ? 7 : v >= 7 ? 4 : 1)));
