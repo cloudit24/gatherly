@@ -279,6 +279,7 @@ export function GuestsView({ form, initial, canManage, channels }: { form: FormD
         ) : (
           <>
             <div className="mt-8 flex flex-wrap items-center gap-2">
+              <div className="scrollbar-thin max-w-full overflow-x-auto">
               <Segmented
                 value={filter}
                 onChange={setFilter}
@@ -290,6 +291,7 @@ export function GuestsView({ form, initial, canManage, channels }: { form: FormD
                   { value: 'waiting', label: t('No reply'), count: counts.waiting },
                 ]}
               />
+              </div>
               <div className="relative min-w-[200px] flex-1">
                 <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search guests…')} aria-label={t('Search guests…')} className="input h-9 ps-9" />

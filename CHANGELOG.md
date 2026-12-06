@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First Gatherly release, forked from FormCraft.
+
+### Added
+- Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and six invitation templates.
+- Card designer with six presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
+- Guest page: invitation card, details card, reply card, add to calendar (.ics, Google, Outlook), local-time hint.
+- RSVP and party-size questions, questions shown only for certain answers, prefill from the guest list, private meeting links revealed after a "coming" reply, replies closed after the reply-by date or when full.
+- Guest list: personal links, paste import, status, send links by email or WhatsApp, new link, CSV export.
+- Calendar page and a private calendar feed with live headcounts.
+- Headcount on the dashboard, in insights, in PDF and Excel reports; filter replies by RSVP answer.
+
+### Changed
+- Renamed to Gatherly; the dashboard sorts by event date and filters upcoming and past events.
+- The update check is off by default (`FC_UPDATE_CHECK=false`), so the app makes no outbound calls unless you turn it on.

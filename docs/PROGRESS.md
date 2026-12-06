@@ -1,0 +1,19 @@
+# Progress
+
+## Done (branch `feat/invitations`)
+- Rebrand to Gatherly, update check off by default.
+- Invitations core: event model, guest page, RSVP and party size, conditional questions, ICS, capacity and reply-by checks.
+- Builder: event editor, card designer, RSVP settings, invitation preview.
+- Guest list page and API, sending links by email or WhatsApp.
+- Calendar page and private feed.
+- Dashboard cards, insights, reports.
+
+## Open
+- Confirm the public repository and image name (`cloudit24/gatherly` is a placeholder).
+- Arabic and Tamil translations for the new strings (English shows until then).
+- The Android app in `mobile/` still carries FormCraft's name.
+- Internal environment variables keep the `FC_` prefix for compatibility.
+
+## Commands
+- `npm test`, `npm run typecheck`, `npm run dev`
+- `docker build -t gatherly:local .`

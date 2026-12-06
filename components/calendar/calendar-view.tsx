@@ -191,7 +191,7 @@ export function CalendarView({ items, today, feedSince }: { items: CalendarItem[
                     {inMonth.map((i) => (
                       <li key={i.id}>
                         <Link href={`/forms/${i.id}/guests`} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 transition hover:bg-slate-50">
-                          <span className="w-28 shrink-0 text-sm font-semibold tabular-nums text-slate-900">{longDay.format(asDate(i.first))}</span>
+                          <span className="w-full shrink-0 text-sm font-semibold tabular-nums text-slate-900 sm:w-28">{longDay.format(asDate(i.first))}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-slate-900">
                               {i.title}

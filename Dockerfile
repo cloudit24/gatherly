@@ -40,7 +40,7 @@ RUN npx prisma generate && npx next build
 FROM base AS runner
 LABEL org.opencontainers.image.source="https://github.com/cloudit24/gatherly" \
       org.opencontainers.image.title="Gatherly" \
-      org.opencontainers.image.description="Self-hosted form builder: drag-and-drop forms, submissions, roles, multilingual forms." \
+      org.opencontainers.image.description="Self-hosted invitations and RSVPs: designed invitation cards, guest lists, headcounts, calendars and forms." \
       org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production \
     FC_INSTALL=docker \
