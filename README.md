@@ -8,8 +8,6 @@ Design an invitation card, add the date, the venue or a meeting link, send each 
 
 Gatherly is built on [FormCraft](https://github.com/shatheitguy/formcraft) (MIT) and keeps everything FormCraft does: the drag-and-drop form builder, templates, the responses table and insights, PDF and Excel reports, users and roles, two-factor sign-in, email, Telegram and WhatsApp notifications, backups, multilingual forms and dedicated per-form ports. A form becomes an invitation when it has an event.
 
-> **TODO before publishing:** the repository and image paths below (`cloudit24/gatherly`, `ghcr.io/cloudit24/gatherly`) are placeholders until the public repository exists.
-
 ---
 
 ## What it does

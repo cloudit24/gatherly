@@ -1,6 +1,7 @@
 # Progress
 
-## Done (branch `feat/invitations`)
+## Done
+- Published at https://github.com/cloudit24/gatherly (image `ghcr.io/cloudit24/gatherly`).
 - Rebrand to Gatherly, update check off by default.
 - Invitations core: event model, guest page, RSVP and party size, conditional questions, ICS, capacity and reply-by checks.
 - Builder: event editor, card designer, RSVP settings, invitation preview.
@@ -9,7 +10,6 @@
 - Dashboard cards, insights, reports.
 
 ## Open
-- Confirm the public repository and image name (`cloudit24/gatherly` is a placeholder).
 - Arabic and Tamil translations for the new strings (English shows until then).
 - The Android app in `mobile/` still carries FormCraft's name.
 - Internal environment variables keep the `FC_` prefix for compatibility.
