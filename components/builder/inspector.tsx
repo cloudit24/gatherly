@@ -14,7 +14,8 @@ import { FILE_KINDS, fileLimits, MAX_FILE_MB_LIMIT, MAX_FILES_LIMIT, type FileKi
 import { formLayout } from '@/lib/form-layout';
 import { isLocale, LOCALE_CODES, LOCALES } from '@/lib/i18n';
 import { ACCENTS, ACCENT_KEYS } from '@/lib/theme';
-import type { FieldOption, FieldType, FormBranding, FormField, FormSettings } from '@/lib/types';
+import type { EventDetails, EventKind, FieldOption, FieldType, FormBranding, FormField, FormSettings, InvitationDesign } from '@/lib/types';
+import { ConditionEditor, DesignEditor, EventEditor, MakeInvitation, PartySizeSettings, PrefillSetting, RsvpSettings } from './invitation-editors';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
@@ -43,12 +44,15 @@ const COMPATIBLE: FieldType[][] = [
 
 export function FieldInspector({
   field,
+  fields = [],
   quiz,
   onChange,
   onClose,
   onDelete,
 }: {
   field: FormField;
+  /** All questions, for "Only ask when". */
+  fields?: FormField[];
   quiz: boolean;
   onChange: (patch: Partial<FormField>) => void;
   onClose: () => void;
@@ -200,6 +204,11 @@ export function FieldInspector({
             {field.type === 'email' ? t('Answers are validated as email addresses.') : t('Answers are validated as phone numbers (7–15 digits, +, spaces, dashes, and parentheses allowed).')}
           </p>
         )}
+
+        {field.type === 'rsvp' && <RsvpSettings field={field} onChange={onChange} />}
+        {field.type === 'guests' && <PartySizeSettings field={field} onChange={onChange} />}
+        <PrefillSetting field={field} onChange={onChange} />
+        <ConditionEditor field={field} fields={fields} onChange={onChange} />
 
         <button onClick={onDelete} className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-200 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50">
           <Trash2 className="h-4 w-4" /> {t('Delete field')}
@@ -449,6 +458,9 @@ export function FormSettingsPanel({
   onMeta,
   onSettings,
   onBranding,
+  event,
+  onEvent,
+  onMakeInvitation,
 }: {
   formId: string;
   fields: FormField[];
@@ -457,8 +469,13 @@ export function FormSettingsPanel({
   onMeta: (patch: Partial<FormMeta>) => void;
   onSettings: (patch: Partial<FormSettings>) => void;
   onBranding: (patch: Partial<FormBranding>) => void;
+  /** Invitations: the event, and its editor callback. */
+  event?: EventDetails;
+  onEvent?: (patch: Partial<EventDetails>) => void;
+  onMakeInvitation?: (kind: EventKind) => void;
 }) {
   const t = useT();
+  const invitation = !!event;
   return (
     <div className="animate-fade-in">
       <div className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
@@ -478,7 +495,19 @@ export function FormSettingsPanel({
           <textarea className="input resize-none" rows={3} value={meta.description} onChange={(e) => onMeta({ description: e.target.value })} placeholder={t('Shown below the title')} />
         </Section>
 
-        <HeaderSection branding={settings.branding ?? {}} onChange={onBranding} />
+        {event && onEvent ? (
+          <>
+            <div className="h-px bg-slate-100" />
+            <EventEditor event={event} onChange={onEvent} />
+            <div className="h-px bg-slate-100" />
+            <DesignEditor design={settings.design} event={event} title={meta.title} onChange={(design: InvitationDesign) => onSettings({ design })} />
+          </>
+        ) : (
+          <>
+            {onMakeInvitation && <MakeInvitation onMake={onMakeInvitation} />}
+            <HeaderSection branding={settings.branding ?? {}} onChange={onBranding} />
+          </>
+        )}
 
         <div className="h-px bg-slate-100" />
         <Section label={t('Category')}>
@@ -502,13 +531,13 @@ export function FormSettingsPanel({
           <textarea className="input resize-none" rows={2} value={settings.successMessage} onChange={(e) => onSettings({ successMessage: e.target.value })} />
         </Section>
 
-        <BrandingSection branding={settings.branding ?? {}} onChange={onBranding} />
+        {!invitation && <BrandingSection branding={settings.branding ?? {}} onChange={onBranding} />}
 
         <div className="h-px bg-slate-100" />
 
         <LanguagesSection settings={settings} onSettings={onSettings} />
 
-        <LookPicker value={formLayout(settings)} onChange={(layout) => onSettings({ layout })} />
+        {!invitation && <LookPicker value={formLayout(settings)} onChange={(layout) => onSettings({ layout })} />}
 
         <PillRow
           label={t('Form theme')}

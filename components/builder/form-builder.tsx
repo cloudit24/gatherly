@@ -28,7 +28,11 @@ import { useT } from '@/components/i18n';
 import { useToast } from '@/components/toast';
 import { Button, buttonClass, Spinner, StatusBadge } from '@/components/ui';
 import { cloneField, createField, isChoice } from '@/lib/fields';
-import type { FieldType, FormBranding, FormDTO, FormField, FormSchema, FormSettings, FormStatus } from '@/lib/types';
+import type { EventDetails, EventKind, FieldType, FormBranding, FormDTO, FormField, FormSchema, FormSettings, FormStatus } from '@/lib/types';
+import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
+import { InvitationView } from '@/components/invitation/invitation-view';
+import { newEvent, presetForKind } from './invitation-editors';
+import '@/app/invitation.css';
 import { formLanguages } from '@/lib/form-i18n';
 import { formLayout, LAYOUT_PAGE } from '@/lib/form-layout';
 import { LOOK_LABELS } from '@/components/form/look-picker';
@@ -163,6 +167,19 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
   const setBranding = (patch: Partial<FormBranding>) =>
     update((d) => ({ ...d, schema: { ...d.schema, settings: { ...d.schema.settings, branding: { ...d.schema.settings.branding, ...patch } } } }));
   const setMeta = (patch: Partial<FormMeta>) => update((d) => ({ ...d, ...patch }));
+  const setEvent = (patch: Partial<EventDetails>) => update((d) => ({ ...d, schema: { ...d.schema, event: { ...(d.schema.event ?? newEvent()), ...patch } } }));
+  /** Turns a plain form into an invitation: an event, a card design and an RSVP question (party size only when coming). */
+  const makeInvitation = (kind: EventKind) =>
+    update((d) => {
+      const fields = [...d.schema.fields];
+      let rsvp = fields.find((f) => f.type === 'rsvp');
+      if (!rsvp) {
+        rsvp = createField('rsvp');
+        fields.push(rsvp);
+        fields.push({ ...createField('guests'), showWhen: { fieldId: rsvp.id, values: ['yes', 'maybe'] } });
+      }
+      return { ...d, schema: { ...d.schema, fields, event: newEvent(kind), settings: { ...d.schema.settings, design: { preset: presetForKind(kind) } } } };
+    });
 
   const scrollToField = (id: string) =>
     requestAnimationFrame(() => document.getElementById(`cf-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
@@ -453,6 +470,24 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
             onChange={(lang, tr) => update((d) => ({ ...d, schema: { ...d.schema, translations: { ...d.schema.translations, [lang]: tr } } }))}
           />
         </div>
+      ) : mode === 'preview' && draft.schema.event ? (
+        // Invitations: exactly the guest page (card, details card, reply card), nothing is saved.
+        <div className="flex-1 overflow-y-auto">
+          <div className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)}>
+            <div className="inv-stack">
+              <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
+              <InvitationView
+                formId={initial.id}
+                title={draft.title}
+                schema={draft.schema}
+                mode="preview"
+                locale={formLanguages(draft.schema)[0]}
+                entry={{ uid: initial.id, title: draft.title, description: draft.description, event: draft.schema.event }}
+                icsHref={`/api/forms/${initial.id}/ics`}
+              />
+            </div>
+          </div>
+        </div>
       ) : mode === 'preview' ? (
         // The preview honours the form's forced theme (light/dark), like the published form.
         // It also shows the chosen form look (page background, width and arrangement).
@@ -518,6 +553,12 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                     {t('See it in Preview')}
                   </button>
                 </div>
+                {draft.schema.event && (
+                  // The card as guests see it; its words and look are edited in the settings panel.
+                  <div className="inv-page inv-page--inline" style={designVars(draft.schema.settings.design, draft.schema.event)}>
+                    <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
+                  </div>
+                )}
                 <FormFrame branding={branding} category={draft.category} layout={layout}>
                   {layout === 'split' ? (
                     <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -608,6 +649,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                 <FieldInspector
                   key={selected.id}
                   field={selected}
+                  fields={fields}
                   quiz={draft.schema.settings.quiz}
                   onChange={(patch) => patchField(selected.id, patch)}
                   onClose={() => {
@@ -617,7 +659,18 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                   onDelete={() => deleteField(selected.id)}
                 />
               ) : (
-                <FormSettingsPanel formId={initial.id} fields={fields} meta={draft} settings={draft.schema.settings} onMeta={setMeta} onSettings={setSettings} onBranding={setBranding} />
+                <FormSettingsPanel
+                  formId={initial.id}
+                  fields={fields}
+                  meta={draft}
+                  settings={draft.schema.settings}
+                  onMeta={setMeta}
+                  onSettings={setSettings}
+                  onBranding={setBranding}
+                  event={draft.schema.event}
+                  onEvent={setEvent}
+                  onMakeInvitation={makeInvitation}
+                />
               )}
             </aside>
           </div>

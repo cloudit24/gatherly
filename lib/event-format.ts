@@ -3,7 +3,16 @@ import { eventRange, wallTimeToUtc } from './calendar';
 import { intlLocale } from './utils';
 import type { EventDetails } from './types';
 
-const fmt = (locale: string | undefined, tz: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlLocale(locale), { timeZone: tz, ...o });
+/**
+ * A formatter in the event's zone. The locale defaults to English rather than the runtime's own, and
+ * output is passed through `plain`, so the server and the guest's browser render the same text.
+ */
+const fmt = (locale: string | undefined, tz: string, o: Intl.DateTimeFormatOptions) => {
+  const f = new Intl.DateTimeFormat(intlLocale(locale ?? 'en'), { timeZone: tz, ...o });
+  return { format: (d: Date) => plain(f.format(d)), formatRange: (a: Date, b: Date) => plain(f.formatRange(a, b)), formatToParts: (d: Date) => f.formatToParts(d) };
+};
+/** ICU versions differ in narrow and thin spaces (Node vs Chrome); use ordinary spaces. */
+const plain = (s: string) => s.replace(/[   ]/g, ' ');
 
 /** "Saturday, 14 May 2027" */
 export function eventDateText(event: EventDetails, locale?: string) {
