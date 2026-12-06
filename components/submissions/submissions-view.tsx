@@ -41,6 +41,7 @@ import { fmtNumber, isLocale, LOCALES } from '@/lib/i18n';
 import type { FormDTO, FormField, SubmissionDTO } from '@/lib/types';
 import { cn, formatDateTime, timeAgo } from '@/lib/utils';
 import { scaleBounds } from '@/lib/validation';
+import { rsvpOptions } from '@/lib/rsvp';
 import { Insights } from './insights';
 import { ReportDialog, type ReportScope, type WhatsAppInfo } from './report-dialog';
 import { WhatsAppIcon } from '@/components/settings/whatsapp-card';
@@ -83,15 +84,18 @@ export function SubmissionsView({
 
   useEffect(() => setRows(initial), [initial]);
 
-  const filterable = fields.filter((f) => isChoice(f.type) || f.type === 'rating' || f.type === 'scale');
+  const filterable = fields.filter((f) => isChoice(f.type) || f.type === 'rsvp' || f.type === 'rating' || f.type === 'scale');
   const activeFilterField = fields.find((f) => f.id === filterField);
-  const filterOptions = activeFilterField
-    ? isChoice(activeFilterField.type)
-      ? (activeFilterField.options ?? []).map((o) => o.label)
-      : (() => {
-          const { min, max } = scaleBounds(activeFilterField);
-          return Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
-        })()
+  // RSVP answers are stored as yes / maybe / no and shown with the invitation's own wording.
+  const filterOptions: { value: string; label: string }[] = activeFilterField
+    ? activeFilterField.type === 'rsvp'
+      ? rsvpOptions(activeFilterField).map((o) => ({ value: o.id, label: o.label }))
+      : isChoice(activeFilterField.type)
+        ? (activeFilterField.options ?? []).map((o) => ({ value: o.label, label: o.label }))
+        : (() => {
+            const { min, max } = scaleBounds(activeFilterField);
+            return Array.from({ length: max - min + 1 }, (_, i) => ({ value: String(min + i), label: String(min + i) }));
+          })()
     : [];
 
   const filtered = useMemo(() => {
@@ -218,7 +222,7 @@ export function SubmissionsView({
         )}
         {canManage && (
           <Link href={`/forms/${form.id}/edit`} className={buttonClass('secondary', 'sm')}>
-            <Pencil className="h-4 w-4" /> <span className="hidden sm:inline">{t('Edit form')}</span>
+            <Pencil className="h-4 w-4" /> <span className="hidden sm:inline">{form.schema.event ? t('Edit invitation') : t('Edit form')}</span>
           </Link>
         )}
         <a href={`/f/${form.id}${form.status === 'ACTIVE' ? '' : '?preview=1'}`} target="_blank" className={buttonClass('ghost', 'sm')}>
@@ -327,8 +331,8 @@ export function SubmissionsView({
                     <select value={filterValue} onChange={(e) => setFilterValue(e.target.value)} aria-label={t('Any value')} className="input h-9 w-auto max-w-[180px] py-0 pe-7 text-xs font-medium">
                       <option value="">{t('Any value')}</option>
                       {filterOptions.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
+                        <option key={o.value} value={o.value}>
+                          {o.label}
                         </option>
                       ))}
                     </select>

@@ -4,6 +4,7 @@ import zlib from 'node:zlib';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { formatAnswer } from './answers';
 import type { FormField, SubmissionDTO } from './types';
+import { rsvpField, summarizeRsvp } from './rsvp';
 
 export type ReportFormat = 'pdf' | 'xlsx';
 
@@ -33,6 +34,13 @@ function cells(input: ReportInput, s: SubmissionDTO) {
   return input.fields.map((f) => formatAnswer(f, s.data[f.id]));
 }
 
+/** "Coming: 39 people (27 replies). Maybe: 0. Can't come: 5." for invitations, otherwise null. */
+export function headcountLine(input: Pick<ReportInput, 'fields' | 'submissions'>): string | null {
+  if (!rsvpField(input.fields)) return null;
+  const s = summarizeRsvp(input.fields, input.submissions.map((x) => ({ data: x.data, guestId: x.guestId ?? null, createdAt: x.createdAt })));
+  return `Coming: ${s.headcount} people (${s.attending} replies). Maybe: ${s.maybeHeadcount} people (${s.maybe} replies). Can't come: ${s.declined}.`;
+}
+
 export async function buildReport(format: ReportFormat, input: ReportInput): Promise<Buffer> {
   return format === 'pdf' ? buildPdf(input) : buildXlsx(input);
 }
@@ -59,6 +67,10 @@ export function buildXlsx(input: ReportInput): Buffer {
     ]),
   ];
   const widths = header.map((h, c) => Math.min(60, Math.max(8, h.length + 2, ...rows.slice(1, 200).map((r) => String(r[c] ?? '').length + 2))));
+  // Invitations: the headcount two rows under the table, outside the filter range.
+  const dataRows = rows.length;
+  const headcount = headcountLine(input);
+  if (headcount) rows.push([], ['', headcount]);
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths
     .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
@@ -75,7 +87,7 @@ export function buildXlsx(input: ReportInput): Buffer {
           })
           .join('')}</row>`,
     )
-    .join('')}</sheetData><autoFilter ref="A1:${colName(header.length - 1)}${rows.length}"/></worksheet>`;
+    .join('')}</sheetData><autoFilter ref="A1:${colName(header.length - 1)}${dataRows}"/></worksheet>`;
 
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
@@ -94,7 +106,7 @@ export function buildXlsx(input: ReportInput): Buffer {
     ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
     ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${sheetName.replace(/'/g, "''")}'!$A$1:$${colName(header.length - 1)}$${rows.length}</definedName></definedNames></workbook>`],
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${sheetName.replace(/'/g, "''")}'!$A$1:$${colName(header.length - 1)}$${dataRows}</definedName></definedNames></workbook>`],
     ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml', styles],
@@ -257,6 +269,13 @@ export async function buildPdf(input: ReportInput): Promise<Buffer> {
   const n = input.submissions.length;
   page.drawText(pdfSafe(`${n} ${n === 1 ? 'response' : 'responses'} · generated ${when(new Date().toISOString())}`), { x: M, y: y - 10, size: 10, font, color: MUTED });
   y -= 30;
+
+  // Invitations: the headcount under the title, counting each guest's latest reply once.
+  const headcount = headcountLine(input);
+  if (headcount) {
+    page.drawText(pdfSafe(headcount), { x: M, y: y - 4, size: 11, font: bold, color: INK });
+    y -= 26;
+  }
 
   input.submissions.forEach((s, idx) => {
     // Each response starts on a page of its own (the first one under the title).

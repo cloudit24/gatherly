@@ -8,13 +8,16 @@ import { isChoice } from '@/lib/fields';
 import type { FormField, SubmissionDTO } from '@/lib/types';
 import { cn, formatDate, timeAgo } from '@/lib/utils';
 import { scaleBounds } from '@/lib/validation';
+import { countedReplies, partySize, replyOf, rsvpField, rsvpOptions, summarizeRsvp } from '@/lib/rsvp';
 
 /** Per-question summaries of the (filtered) responses. */
 export function Insights({ fields, rows }: { fields: FormField[]; rows: SubmissionDTO[] }) {
   const t = useT();
   if (!rows.length) return <p className="py-16 text-center text-sm text-slate-500">{t('No responses match the current filters.')}</p>;
+  const rsvp = rsvpField(fields);
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      {rsvp && <RsvpOverview fields={fields} rows={rows} />}
       {fields.map((field) => {
         const answered = rows.filter((r) => r.data[field.id] !== undefined);
         const Icon = FIELD_ICONS[field.type];
@@ -32,7 +35,11 @@ export function Insights({ fields, rows }: { fields: FormField[]; rows: Submissi
                 </p>
               </div>
             </div>
-            {isChoice(field.type) ? (
+            {field.type === 'rsvp' ? (
+              <RsvpBars field={field} fields={fields} rows={rows} />
+            ) : field.type === 'guests' ? (
+              <PartyTotal fields={fields} rows={rows} />
+            ) : isChoice(field.type) ? (
               <ChoiceBars field={field} rows={answered} />
             ) : field.type === 'rating' || field.type === 'scale' ? (
               <NumericSummary field={field} rows={answered} />
@@ -148,5 +155,75 @@ function TextSamples({ field, rows }: { field: FormField; rows: SubmissionDTO[] 
       })}
       {rows.length > latest.length && <li className="text-xs text-slate-400">{t('+ {n} more in the Responses table', { n: rows.length - latest.length })}</li>}
     </ul>
+  );
+}
+
+/** Replies as they count: the latest per personal link, every open-link reply. */
+const counted = (rows: SubmissionDTO[]) => countedReplies(rows.map((r) => ({ ...r, guestId: r.guestId ?? null })));
+
+/** The headline: how many people are coming, across the whole card width. */
+function RsvpOverview({ fields, rows }: { fields: FormField[]; rows: SubmissionDTO[] }) {
+  const { t, locale } = useI18n();
+  const s = summarizeRsvp(fields, rows.map((r) => ({ data: r.data, guestId: r.guestId ?? null, createdAt: r.createdAt })));
+  const items = [
+    { label: t('People coming'), value: s.headcount, note: t('{n} replies', { n: s.attending }) },
+    { label: t('Maybe'), value: s.maybeHeadcount, note: t('{n} replies', { n: s.maybe }) },
+    { label: t('Can’t come'), value: s.declined, note: t('replies') },
+  ];
+  return (
+    <section className="card p-5 lg:col-span-2" aria-label={t('Headcount')}>
+      <h3 className="text-sm font-semibold text-slate-900">{t('Headcount')}</h3>
+      <p className="text-xs text-slate-500">{t('Counts each guest’s latest reply once.')}</p>
+      <dl className="mt-4 grid grid-cols-3 gap-4">
+        {items.map((i) => (
+          <div key={i.label}>
+            <dt className="text-xs text-slate-600">{i.label}</dt>
+            <dd className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{i.value.toLocaleString(locale)}</dd>
+            <dd className="text-xs text-slate-500">{i.note}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function RsvpBars({ field, fields, rows }: { field: FormField; fields: FormField[]; rows: SubmissionDTO[] }) {
+  const list = counted(rows);
+  const counts = new Map<string, number>();
+  for (const r of list) {
+    const v = replyOf(fields, r.data);
+    if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  const max = Math.max(1, ...counts.values());
+  return (
+    <div className="space-y-2.5">
+      {rsvpOptions(field).map((o) => {
+        const n = counts.get(o.id) ?? 0;
+        return (
+          <div key={o.id}>
+            <div className="mb-1 flex justify-between gap-2 text-xs">
+              <span className="truncate text-slate-700">{o.label}</span>
+              <span className="shrink-0 tabular-nums text-slate-500" dir="ltr">
+                {n} · {list.length ? Math.round((n / list.length) * 100) : 0}%
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-brand-500" style={{ width: `${(n / max) * 100}%` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function PartyTotal({ fields, rows }: { fields: FormField[]; rows: SubmissionDTO[] }) {
+  const t = useT();
+  const sizes = counted(rows).filter((r) => replyOf(fields, r.data) !== 'no').map((r) => partySize(fields, r.data));
+  const total = sizes.reduce((a, b) => a + b, 0);
+  return (
+    <p className="text-sm text-slate-700">
+      {t('{n} people in {m} replies, {avg} per reply on average.', { n: total, m: sizes.length, avg: sizes.length ? (total / sizes.length).toFixed(1) : '0' })}
+    </p>
   );
 }
