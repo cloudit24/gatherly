@@ -12,6 +12,7 @@ First Gatherly release, forked from FormCraft.
 - Guest list: personal links, paste import, status, send links by email or WhatsApp, new link, CSV export.
 - Calendar page and a private calendar feed with live headcounts.
 - Headcount on the dashboard, in insights, in PDF and Excel reports; filter replies by RSVP answer.
+- Gatherly's own mark, a sealed envelope, in the favicon, header, loader and "Powered by" credit (replaces FormCraft's colour bars).
 
 ### Changed
 - Renamed to Gatherly; the dashboard sorts by event date and filters upcoming and past events.

@@ -94,27 +94,15 @@
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-/* The mark's bars fill in one after another, then empty again, like a form being typed. */
-.fc-mark .fc-bar {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: fc-bar 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-.fc-mark .fc-bar-2 { animation-delay: 0.15s; }
-.fc-mark .fc-bar-3 { animation-delay: 0.3s; }
-@keyframes fc-bar {
-  0% { transform: scaleX(0.15); opacity: 0.35; }
-  35%, 70% { transform: scaleX(1); opacity: 1; }
-  100% { transform: scaleX(0.15); opacity: 0.35; }
-}
-.fc-mark .fc-dot {
+/* The mark's seal presses in and out, like an invitation being sealed. */
+.fc-mark .fc-seal {
   transform-box: fill-box;
   transform-origin: center;
-  animation: fc-dot 0.8s steps(2, jump-none) infinite;
+  animation: fc-seal 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
-@keyframes fc-dot {
-  from { opacity: 1; }
-  to { opacity: 0.15; }
+@keyframes fc-seal {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(0.7); opacity: 0.75; }
 }
 .fc-mark { animation: fc-float 2.4s ease-in-out infinite; }
 @keyframes fc-float {
@@ -141,7 +129,7 @@
 [dir='rtl'] .fc-track-fill { animation-direction: reverse; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-loader, .fc-mark, .fc-mark .fc-bar, .fc-mark .fc-dot, .fc-halo, .fc-logo-pulse { animation: none !important; }
+  .fc-loader, .fc-mark, .fc-mark .fc-seal, .fc-halo, .fc-logo-pulse { animation: none !important; }
   .fc-track-fill { animation-duration: 2.5s; }
 }
 
