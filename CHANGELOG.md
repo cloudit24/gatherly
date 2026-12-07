@@ -9,7 +9,7 @@ First Gatherly release, forked from FormCraft.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Changed
-- The footer credit reads "Gatherly Powered by Cloudit24"; Cloudit24 links to its GitHub (override with `NEXT_PUBLIC_GATHERLY_COMPANY_URL`).
+- The footer credit reads "Powered by Gatherly" and links to the Gatherly website, https://cloudit24.github.io/gatherly/ (override with `NEXT_PUBLIC_GATHERLY_PROJECT_URL`).
 
 ### Added
 - README opens with an animated banner (an envelope opening to the Gatherly card, still for reduced motion), the one-line install for Linux, macOS and Windows, screenshots and a link to the website; the full feature list follows unchanged.
