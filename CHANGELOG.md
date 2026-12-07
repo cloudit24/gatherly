@@ -4,6 +4,9 @@
 
 First Gatherly release, forked from FormCraft.
 
+### Fixed
+- The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
+
 ### Added
 - Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and six invitation templates.
 - Card designer with six presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.

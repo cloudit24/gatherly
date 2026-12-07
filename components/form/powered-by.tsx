@@ -6,8 +6,23 @@ import { PoweredByCredit } from '@/components/powered-by-credit';
 
 export const FORM_LANG_EVENT = 'fc:form-lang';
 
-/** "Powered by" footer under public forms; follows the language the respondent switches to. */
-export function PoweredBy({ initialLang, footerText, footerUrl, logoUrl }: { initialLang: string; footerText?: string; footerUrl?: string; logoUrl?: string }) {
+/**
+ * "Powered by" footer under public forms; follows the language the respondent switches to.
+ * `className` sets the wrapper's spacing: plain forms keep the default gap, the invitation's footer pill passes ''.
+ */
+export function PoweredBy({
+  initialLang,
+  footerText,
+  footerUrl,
+  logoUrl,
+  className = 'mt-6',
+}: {
+  initialLang: string;
+  footerText?: string;
+  footerUrl?: string;
+  logoUrl?: string;
+  className?: string;
+}) {
   const [lang, setLang] = useState(initialLang);
   useEffect(() => {
     const on = (e: Event) => setLang((e as CustomEvent<string>).detail);
@@ -15,7 +30,7 @@ export function PoweredBy({ initialLang, footerText, footerUrl, logoUrl }: { ini
     return () => window.removeEventListener(FORM_LANG_EVENT, on);
   }, []);
   return (
-    <div className="mt-6">
+    <div className={className}>
       <PoweredByCredit label={makeT(lang)('Powered by')} footerText={footerText} footerUrl={footerUrl} logoUrl={logoUrl} dir={dirOf(lang)} />
     </div>
   );

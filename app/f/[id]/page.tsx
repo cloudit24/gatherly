@@ -132,7 +132,7 @@ async function InvitationPage({ form, searchParams }: { form: FormDTO; searchPar
         />
       </div>
       <footer className="inv-footer light">
-        <PoweredBy initialLang={lang} footerText={app.footerText} footerUrl={app.footerUrl || undefined} logoUrl={app.logoUrl || undefined} />
+        <PoweredBy className="" initialLang={lang} footerText={app.footerText} footerUrl={app.footerUrl || undefined} logoUrl={app.logoUrl || undefined} />
       </footer>
     </main>
   );
