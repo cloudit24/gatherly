@@ -99,6 +99,9 @@ const SPEC: Record<Fx, { count: number; spread: number; dur: [number, number]; s
   lasers: { count: 6, spread: 0.6, dur: [2.2, 0], size: [4, 0] },
   fireworks: { count: 6 * 14, spread: 0, dur: [1.3, 0.4], size: [5, 3] },
   confetti: { count: 60, spread: 1.8, dur: [3, 2], size: [7, 5] },
+  shimmer: { count: 2, spread: 0, dur: [1.8, 0], size: [0, 0] },
+  dots: { count: 22, spread: 3, dur: [6, 3], size: [5, 6] },
+  lines: { count: 4, spread: 0, dur: [3.2, 0], size: [0, 0] },
 };
 const SPARKS = 14;
 
@@ -129,6 +132,12 @@ function pieces(effect: Fx) {
       style['--a'] = `${Math.round(((i % SPARKS) * 360) / SPARKS + b(3) * 20)}deg`;
       style['--dist'] = `${Math.round(70 + b(4) * 60 + r(7) * 20)}px`;
       style['--delay'] = `${(burst * 0.55 + b(5) * 0.2).toFixed(2)}s`;
+    }
+    if (effect === 'shimmer') style['--delay'] = `${(0.2 + i * 1.1).toFixed(2)}s`;
+    if (effect === 'lines') {
+      // Thin rules at even heights, drawn in from alternate edges one after another.
+      style['--y'] = `${18 + i * 20}%`;
+      style['--delay'] = `${(i * 0.25).toFixed(2)}s`;
     }
     return { i, style: style as CSSProperties };
   });
@@ -185,5 +194,11 @@ function Shape({ effect }: { effect: Fx }) {
       return <span className="inv-fx__spark" />;
     case 'confetti':
       return <span className="inv-fx__strip" />;
+    case 'shimmer':
+      return <span className="inv-fx__band" />;
+    case 'dots':
+      return <span className="inv-fx__dot" />;
+    case 'lines':
+      return <span className="inv-fx__line" />;
   }
 }

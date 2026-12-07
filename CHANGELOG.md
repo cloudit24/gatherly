@@ -9,7 +9,7 @@ First Gatherly release, forked from FormCraft.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Added
-- Opening and effects: a guest page can open with a gentle reveal or an envelope the guest opens, then play glitter, confetti, balloons, fireworks, flowers, falling leaves or lasers once. Set in Card design, with a Play button for the preview. Guests with reduced motion, or without scripts, get the page at once.
+- Opening and effects: a guest page can open with a gentle reveal or an envelope the guest opens, then play glitter, confetti, balloons, fireworks, flowers, falling leaves or lasers once, or a quiet professional one: shimmer, rising dots or accent lines. Set in Card design, with a Play button for the preview. Guests with reduced motion, or without scripts, get the page at once.
 - Change template on any invitation, published or not: swaps the card design and page layout and keeps the wording, questions, event, guests, replies, photo and opening line.
 - Page layout: column widths sit first in the row panel, with a Swap columns button.
 - Card shape in Card design: fit the words, portrait, square or landscape. Long text grows the card rather than being cut off.

@@ -189,7 +189,7 @@ export type DesignOrnament = 'none' | 'rule' | 'frame' | 'corners';
 export type CardShape = 'auto' | 'portrait' | 'square' | 'landscape';
 /** How the guest page appears when opened, and the effect that plays once it is open. */
 export type InvitationOpening = 'none' | 'reveal' | 'envelope';
-export type InvitationEffect = 'none' | 'glitter' | 'balloons' | 'flowers' | 'leaves' | 'lasers' | 'fireworks' | 'confetti';
+export type InvitationEffect = 'none' | 'glitter' | 'balloons' | 'flowers' | 'leaves' | 'lasers' | 'fireworks' | 'confetti' | 'shimmer' | 'dots' | 'lines';
 
 export interface InvitationDesign {
   preset: DesignPreset;

@@ -1,16 +1,16 @@
 'use client';
 
-import { Ban, Cake, CalendarHeart, Flower2, Leaf, MapPin, Palette, PartyPopper, Play, Plus, Rocket, Sparkles, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
+import { Ban, Cake, CalendarHeart, CircleDot, Flower2, Leaf, MapPin, Minus, Palette, PartyPopper, Play, Plus, Rocket, Sparkles, Sun, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
 import { REPLAY_EVENT } from '@/components/invitation/motion';
 import { useMemo } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { EVENT_KINDS, isTimeZone } from '@/lib/calendar';
-import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
+import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
-import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign } from '@/lib/types';
+import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign, InvitationEffect } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
 import { PillRow, Section, ToggleRow } from './inspector';
 import { TextStyleControls } from './text-style-controls';
@@ -28,7 +28,15 @@ const EFFECT_META: Record<(typeof EFFECTS)[number], { label: string; Icon: Lucid
   flowers: { label: 'Flowers', Icon: Flower2 },
   leaves: { label: 'Falling leaves', Icon: Leaf },
   lasers: { label: 'Lasers', Icon: Zap },
+  shimmer: { label: 'Shimmer', Icon: Sun },
+  dots: { label: 'Rising dots', Icon: CircleDot },
+  lines: { label: 'Accent lines', Icon: Minus },
 };
+const EFFECT_GROUPS: { label: string; items: InvitationEffect[] }[] = [
+  { label: '', items: ['none'] },
+  { label: 'Celebration', items: EFFECTS.filter((e) => e !== 'none' && !PROFESSIONAL_EFFECTS.includes(e)) },
+  { label: 'Professional', items: PROFESSIONAL_EFFECTS },
+];
 
 /** A fresh event: next week, 6 pm, in the host's time zone. */
 export function newEvent(kind: EventKind = 'other'): EventDetails {
@@ -283,27 +291,34 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
           <div className="mb-1.5 text-xs text-slate-500" id="fx-label">
             {t('Effect')}
           </div>
-          <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-labelledby="fx-label">
-            {EFFECTS.map((fx) => {
-              const { label, Icon } = EFFECT_META[fx];
-              const on = d.effect === fx;
-              return (
-                <button
-                  key={fx}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => set({ effect: fx })}
-                  className={cn(
-                    'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium ring-1 ring-inset transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900',
-                    on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900 hover:ring-slate-400',
-                  )}
-                >
-                  <Icon className="h-4 w-4" aria-hidden />
-                  {t(label)}
-                </button>
-              );
-            })}
+          <div className="space-y-2" role="radiogroup" aria-labelledby="fx-label">
+            {EFFECT_GROUPS.map((group) => (
+              <div key={group.label || 'none'}>
+                {group.label && <div className="mb-1 text-[11px] font-medium text-slate-500">{t(group.label)}</div>}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {group.items.map((fx) => {
+                    const { label, Icon } = EFFECT_META[fx];
+                    const on = d.effect === fx;
+                    return (
+                      <button
+                        key={fx}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => set({ effect: fx })}
+                        className={cn(
+                          'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium ring-1 ring-inset transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900',
+                          on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900 hover:ring-slate-400',
+                        )}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden />
+                        {t(label)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
         <button

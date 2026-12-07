@@ -37,7 +37,9 @@ export const FONT_NAMES: Record<DesignFont, string> = { serif: 'Young Serif', sc
 export const ORNAMENTS: DesignOrnament[] = ['none', 'rule', 'frame', 'corners'];
 export const CARD_SHAPES: CardShape[] = ['auto', 'portrait', 'square', 'landscape'];
 export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope'];
-export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'confetti', 'balloons', 'fireworks', 'flowers', 'leaves', 'lasers'];
+export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'confetti', 'balloons', 'fireworks', 'flowers', 'leaves', 'lasers', 'shimmer', 'dots', 'lines'];
+/** Quiet effects for business invitations; the rest are for celebrations. */
+export const PROFESSIONAL_EFFECTS: InvitationEffect[] = ['shimmer', 'dots', 'lines'];
 
 /** The preset each kind of event starts with. */
 export const PRESET_FOR_KIND: Record<EventKind, DesignPreset> = {
