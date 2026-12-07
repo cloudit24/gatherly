@@ -46,7 +46,7 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
       const res = await fetch('/api/forms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateId: id, layout, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        body: JSON.stringify({ templateId: id, layout: previews[id]?.event ? undefined : layout, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
@@ -185,7 +185,7 @@ export function TemplatePicker({ open, onClose }: { open: boolean; onClose: () =
             </ol>
           </div>
           <div className="space-y-4 border-t border-slate-100 p-4">
-            <LookPicker value={layout} onChange={setLayout} />
+            {!schema.event && <LookPicker value={layout} onChange={setLayout} />}
             <Button variant="primary" size="md" className="w-full" onClick={() => create(selected)} loading={creating === selected} disabled={!!creating}>
               {current.id === 'blank' ? t('Use blank form') : t('Use this template')} <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Button>

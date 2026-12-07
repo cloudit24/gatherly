@@ -36,7 +36,7 @@ import { STARTER_FOR_KIND, starterPage } from '@/lib/page-layout';
 import { newEvent, presetForKind } from './invitation-editors';
 import '@/app/invitation.css';
 import { formLanguages } from '@/lib/form-i18n';
-import { formLayout, LAYOUT_PAGE } from '@/lib/form-layout';
+import { formLayoutOf, LAYOUT_PAGE } from '@/lib/form-layout';
 import { LOOK_LABELS } from '@/components/form/look-picker';
 import { accentVars } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -306,7 +306,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
 
   const branding = draft.schema.settings.branding;
   const multilingual = formLanguages(draft.schema).length > 1;
-  const layout = formLayout(draft.schema.settings);
+  const layout = formLayoutOf(draft.schema);
   const formTheme = draft.schema.settings.theme === 'light' || draft.schema.settings.theme === 'dark' ? draft.schema.settings.theme : '';
   // Centered stacked header: center the editable title/description text too.
   const centered = branding?.logoAlign === 'center' && branding?.logoPlacement !== 'inline';

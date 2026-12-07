@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db';
 import { publicSchema, toFormDTO } from '@/lib/forms';
 import { formLanguages } from '@/lib/form-i18n';
 import { dirOf, makeT } from '@/lib/i18n';
-import { formLayout, LAYOUT_PAGE } from '@/lib/form-layout';
+import { formLayoutOf, LAYOUT_PAGE } from '@/lib/form-layout';
 import { getSettings } from '@/lib/settings';
 import { accentVars } from '@/lib/theme';
 import { cn, safeJson } from '@/lib/utils';
@@ -51,7 +51,7 @@ export default async function PublicFormPage({ params, searchParams }: { params:
   // Forms can force a theme; "auto" follows the respondent's device.
   const theme = form.schema.settings.theme === 'light' || form.schema.settings.theme === 'dark' ? form.schema.settings.theme : '';
   // Form look: page background and width (minimal runs edge to edge, split is wider).
-  const layout = formLayout(form.schema.settings);
+  const layout = formLayoutOf(form.schema);
   const page = LAYOUT_PAGE[layout];
 
   return (

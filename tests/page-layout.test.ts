@@ -94,3 +94,11 @@ test('sanitizePage rejects anything that is not a page', () => {
   assert.equal(sanitizePage(null, vet), undefined);
   assert.equal(sanitizePage({ rows: 'x' }, vet), undefined);
 });
+
+test('invitations ignore the form looks that rearrange the page', async () => {
+  const { formLayoutOf } = await import('../lib/form-layout.ts');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'split' } }), 'classic');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'minimal' } }), 'classic');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'steps' } }), 'steps');
+  assert.equal(formLayoutOf({ settings: { layout: 'split' } }), 'split');
+});

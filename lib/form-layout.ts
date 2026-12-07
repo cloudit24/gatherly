@@ -8,6 +8,15 @@ export const isFormLayout = (v: unknown): v is FormLayout => typeof v === 'strin
 /** The look a form uses; unknown or missing values fall back to classic. */
 export const formLayout = (settings: { layout?: unknown } | undefined): FormLayout => (isFormLayout(settings?.layout) ? settings.layout : 'classic');
 
+/**
+ * The look a whole form uses. On an invitation the Page layout arranges the page, so the looks that
+ * rearrange the page themselves (split's side panel, minimal's edge-to-edge cover) fall back to classic.
+ */
+export const formLayoutOf = (schema: { event?: unknown; settings?: { layout?: unknown } }): FormLayout => {
+  const l = formLayout(schema.settings);
+  return schema.event && (l === 'split' || l === 'minimal') ? 'classic' : l;
+};
+
 /** Page background and content width around the form, per look (public page and builder preview). */
 export const LAYOUT_PAGE: Record<FormLayout, { bg: string; width: string; flush: boolean }> = {
   classic: { bg: 'bg-grid bg-slate-50', width: 'max-w-2xl', flush: false },

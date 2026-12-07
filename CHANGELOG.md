@@ -5,6 +5,7 @@
 First Gatherly release, forked from FormCraft.
 
 ### Fixed
+- Invitations ignore the form's Split and Minimal looks, so the reply form no longer draws a second title panel inside its column. The template picker no longer offers a form look for invitations.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Added
