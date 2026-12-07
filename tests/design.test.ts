@@ -93,3 +93,8 @@ test('changing template keeps the host background', () => {
   assert.equal(out.settings.design.background, 'colour');
   assert.equal(out.settings.design.backgroundColour, '#112233');
 });
+
+test('the new openings are kept; unknown ones fall back to none', () => {
+  for (const opening of ['curtains', 'doors', 'unfold', 'flip', 'pop']) assert.equal(sanitizeDesign({ preset: PRESETS[0].id, opening }, () => '')!.opening, opening);
+  assert.equal(resolveDesign({ preset: PRESETS[0].id, opening: 'spin' as never }).opening, 'none');
+});

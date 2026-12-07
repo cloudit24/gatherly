@@ -192,7 +192,7 @@ export type CardShape = 'auto' | 'portrait' | 'square' | 'landscape';
 export type PageBackground = 'card' | 'colour' | 'photo';
 /** How much a background photo is washed toward the page tint so the page around the card stays calm. */
 export type BackgroundDim = 'none' | 'light' | 'strong';
-export type InvitationOpening = 'none' | 'reveal' | 'envelope';
+export type InvitationOpening = 'none' | 'reveal' | 'envelope' | 'curtains' | 'doors' | 'unfold' | 'flip' | 'pop';
 export type InvitationEffect = 'none' | 'glitter' | 'balloons' | 'flowers' | 'leaves' | 'lasers' | 'fireworks' | 'confetti' | 'shimmer' | 'dots' | 'lines';
 
 export interface InvitationDesign {

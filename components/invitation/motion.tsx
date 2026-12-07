@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useT } from '@/components/i18n';
+import { COVER_OPENINGS } from '@/lib/design';
 import type { InvitationEffect, InvitationOpening } from '@/lib/types';
 
 /** Fired by the builder's Play button so the preview replays the opening and effect. */
@@ -12,45 +13,51 @@ const AUTO_OPEN_MS = 2600;
 const OPEN_MS = 1500;
 
 /**
- * The moment a guest opens the invitation: an envelope to open (or nothing; the gentle reveal is pure
- * CSS on .inv-page), then one effect over the page. Decoration only: everything sits above the page,
+ * The moment a guest opens the invitation: a cover to open (envelope, curtains or doors; the reveal,
+ * unfold, flip and pop-in openings are pure CSS on .inv-page), then one effect over the page. Decoration only: everything sits above the page,
  * which is complete in the HTML underneath, so guests without scripts or with reduced motion get the
- * page at once (the CSS hides the envelope and effects for them).
+ * page at once (the CSS hides the covers and effects for them).
  * `contained` keeps it inside its parent (the builder preview) instead of covering the window.
+ * `trigger` (the editing canvas) plays only when the count goes up, never on first show, and leaves focus alone.
  */
-export function InvitationMotion({ opening, effect, title, contained }: { opening: InvitationOpening; effect: InvitationEffect; title: string; contained?: boolean }) {
+export function InvitationMotion({ opening, effect, title, contained, trigger }: { opening: InvitationOpening; effect: InvitationEffect; title: string; contained?: boolean; trigger?: number }) {
   const t = useT();
-  const [run, setRun] = useState(0);
-  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(opening === 'envelope' ? 'closed' : 'open');
+  const onDemand = trigger !== undefined;
+  const [ownRun, setRun] = useState(0);
+  const run = onDemand ? trigger : ownRun;
+  const idle = onDemand && run === 0;
+  const cover = COVER_OPENINGS.includes(opening);
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(cover && !idle ? 'closed' : 'open');
   const [playing, setPlaying] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
   // Replays from the builder.
   useEffect(() => {
+    if (onDemand) return;
     const replay = () => setRun((n) => n + 1);
     window.addEventListener(REPLAY_EVENT, replay);
     return () => window.removeEventListener(REPLAY_EVENT, replay);
-  }, []);
+  }, [onDemand]);
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) {
+    if (still || idle) {
       setPhase('open');
       setPlaying(false);
       return;
     }
-    if (opening === 'envelope') {
+    if (cover) {
       setPhase('closed');
       setPlaying(false);
-      button.current?.focus({ preventScroll: true });
+      if (!onDemand) button.current?.focus({ preventScroll: true });
       const auto = window.setTimeout(() => setPhase((p) => (p === 'closed' ? 'opening' : p)), AUTO_OPEN_MS);
       return () => window.clearTimeout(auto);
     }
     setPhase('open');
     setPlaying(effect !== 'none');
-  }, [opening, effect, run]);
+  }, [opening, effect, run, idle, onDemand, cover]);
 
-  // Envelope: flap, card out, cover fades; then the effect.
+  // Covers: the envelope's flap opens or the panels part, the cover fades; then the effect.
   useEffect(() => {
     if (phase !== 'opening') return;
     const done = window.setTimeout(() => {
@@ -78,6 +85,18 @@ export function InvitationMotion({ opening, effect, title, contained }: { openin
             <div className="inv-envelope__flap" />
             <div className="inv-envelope__seal" />
           </div>
+          <button ref={button} type="button" className="inv-envelope__open" onClick={() => setPhase('opening')}>
+            {t('Open invitation')}
+          </button>
+        </div>
+      )}
+      {cover && opening !== 'envelope' && phase !== 'open' && (
+        <div className="inv-cover" data-kind={opening} data-contained={contained || undefined} data-phase={phase} role="dialog" aria-modal={!contained} aria-label={title}>
+          <div className="inv-cover__panel" data-side="start" aria-hidden />
+          <div className="inv-cover__panel" data-side="end" aria-hidden />
+          <p className="inv-cover__plaque" aria-hidden>
+            {title}
+          </p>
           <button ref={button} type="button" className="inv-envelope__open" onClick={() => setPhase('opening')}>
             {t('Open invitation')}
           </button>

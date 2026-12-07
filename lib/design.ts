@@ -42,7 +42,9 @@ export const BACKGROUNDS: PageBackground[] = ['card', 'colour', 'photo'];
 export const BACKGROUND_DIMS: BackgroundDim[] = ['none', 'light', 'strong'];
 /** How far a background photo is washed toward the page tint, 0 to 1. */
 export const DIM_AMOUNT: Record<BackgroundDim, number> = { none: 0, light: 0.35, strong: 0.65 };
-export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope'];
+export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope', 'curtains', 'doors', 'unfold', 'flip', 'pop'];
+/** Openings that cover the page until the guest opens them (the rest move the card in with CSS). */
+export const COVER_OPENINGS: InvitationOpening[] = ['envelope', 'curtains', 'doors'];
 export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'confetti', 'balloons', 'fireworks', 'flowers', 'leaves', 'lasers', 'shimmer', 'dots', 'lines'];
 /** Quiet effects for business invitations; the rest are for celebrations. */
 export const PROFESSIONAL_EFFECTS: InvitationEffect[] = ['shimmer', 'dots', 'lines'];
