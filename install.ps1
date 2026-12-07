@@ -54,18 +54,18 @@ function ValidPort($p) { return ($p -match '^\d+$') -and [int]$p -ge 1 -and [int
 function Show-PoweredBy {
   Write-Host '  Powered by ' -NoNewline -ForegroundColor DarkGray
   Write-Host 'Gatherly' -NoNewline -ForegroundColor Red
-  Write-Host ' - https://github.com/cloudit24/gatherly' -ForegroundColor DarkGray
+  Write-Host ' - https://cloudit24.github.io/gatherly/' -ForegroundColor DarkGray
 }
 function Show-Banner {
-  $tag = 'The self-hosted form builder - Docker setup'
+  $tag = 'Invitations you host yourself - Docker setup'
   # Block letters spelled in ASCII and decoded here, so the file's encoding can't garble them.
   $rows = @(
-    '#######1 ######1 ######1 ###1   ###1 ######1######1  #####1 #######1########1'
-    '##2====3##2===##1##2==##1####1 ####|##2====3##2==##1##2==##1##2====34==##2==3'
-    '#####1  ##|   ##|######23##2####2##|##|     ######23#######|#####1     ##|'
-    '##2==3  ##|   ##|##2==##1##|4##23##|##|     ##2==##1##2==##|##2==3     ##|'
-    '##|     4######23##|  ##|##| 4=3 ##|4######1##|  ##|##|  ##|##|        ##|'
-    '4=3      4=====3 4=3  4=34=3     4=3 4=====34=3  4=34=3  4=34=3        4=3'
+    ' ######1  #####1 ########1##1  ##1#######1######1 ##1     ##1   ##1'
+    '##2====3 ##2==##14==##2==3##|  ##|##2====3##2==##1##|     4##1 ##23'
+    '##|  ###1#######|   ##|   #######|#####1  ######23##|      4####23'
+    '##|   ##|##2==##|   ##|   ##2==##|##2==3  ##2==##1##|       4##23'
+    '4######23##|  ##|   ##|   ##|  ##|#######1##|  ##|#######1   ##|'
+    ' 4=====3 4=3  4=3   4=3   4=3  4=34======34=3  4=34======3   4=3'
   )
   $map = @{ '#' = 0x2588; '=' = 0x2550; '|' = 0x2551; '1' = 0x2557; '2' = 0x2554; '3' = 0x255D; '4' = 0x255A }
   $wide = $false
@@ -84,9 +84,9 @@ function Show-Banner {
   Write-Host ""; Write-Host "  " -NoNewline
   foreach ($c in $tag.ToCharArray()) { Write-Host $c -NoNewline -ForegroundColor DarkGray; Start-Sleep -Milliseconds 12 }
   Write-Host ""; Show-PoweredBy; Write-Host ""
-  # A form filling itself in.
+  # An invitation coming together.
   Write-Host "  " -NoNewline
-  foreach ($s in 'Fields', 'Logic', 'Branding', 'Submit') {
+  foreach ($s in 'Card', 'Details', 'Guests', 'Replies') {
     Start-Sleep -Milliseconds 180
     Write-Host ([char]0x221A) -NoNewline -ForegroundColor Red; Write-Host " $s   " -NoNewline
   }
@@ -96,7 +96,7 @@ Show-Banner
 
 # ---------- prerequisites ----------
 if (-not $DryRun) {
-  if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Die "Docker is not installed. Install Docker Desktop from https://www.docker.com/products/docker-desktop and re-run." }
+  if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Die "Docker is not installed. Install Docker Desktop (winget install -e --id Docker.DockerDesktop, or https://docs.docker.com/desktop/setup/install/windows-install/), start it once, then re-run." }
   & docker compose version *> $null; if ($LASTEXITCODE -ne 0) { Die "Docker Compose v2 is required ('docker compose'). Update Docker Desktop and re-run." }
   & docker info *> $null; if ($LASTEXITCODE -ne 0) { Die "Docker is installed but not running. Start Docker Desktop and re-run." }
   Ok "Docker is running"
