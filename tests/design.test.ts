@@ -54,3 +54,15 @@ test('changing template swaps the look and keeps words, questions, event and pho
   assert.equal(out.settings.page, page);
   assert.deepEqual(out.settings.design, { preset: 'midnight', imageUrl: '/api/uploads/a.jpg', eyebrow: 'Together' });
 });
+
+test('opening and effect are kept when known and default to none', () => {
+  const d = sanitizeDesign({ preset: PRESETS[0].id, opening: 'envelope', effect: 'lasers' }, () => '')!;
+  assert.equal(d.opening, 'envelope');
+  assert.equal(d.effect, 'lasers');
+  const bad = sanitizeDesign({ preset: PRESETS[0].id, opening: 'explode', effect: 'fireworks' }, () => '')!;
+  assert.equal(bad.opening, undefined);
+  assert.equal(bad.effect, undefined);
+  const r = resolveDesign({ preset: PRESETS[0].id });
+  assert.equal(r.opening, 'none');
+  assert.equal(r.effect, 'none');
+});

@@ -16,6 +16,8 @@ import { accentVars } from '@/lib/theme';
 import { cn, safeJson } from '@/lib/utils';
 import { designVars } from '@/components/invitation/invitation-card';
 import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
+import { InvitationMotion } from '@/components/invitation/motion';
+import { resolveDesign } from '@/lib/design';
 import { rsvpClosed, type CalendarEntry } from '@/lib/calendar';
 import { findGuest } from '@/lib/guests';
 import type { Answers, FormDTO } from '@/lib/types';
@@ -112,9 +114,15 @@ async function InvitationPage({ form, searchParams }: { form: FormDTO; searchPar
   const closed = form.status !== 'ACTIVE' && !preview;
   const closedMessage = closed ? t('This invitation is not taking replies right now.') : rsvpClosed(event) && !preview ? t('Replies for this invitation are closed.') : null;
   const entry: CalendarEntry = { uid: form.id, title: form.title, description: form.description, event };
+  const look = resolveDesign(form.schema.settings.design, event.kind);
 
   return (
-    <main className="inv-page" style={designVars(form.schema.settings.design, event)} dir={dirOf(lang)} lang={lang}>
+    <main className="inv-page" style={designVars(form.schema.settings.design, event)} data-opening={look.opening === 'none' ? undefined : look.opening} dir={dirOf(lang)} lang={lang}>
+      {/* Without scripts the envelope can't open, so it never shows. */}
+      <noscript>
+        <style>{'.inv-envelope,.inv-fx{display:none}'}</style>
+      </noscript>
+      <InvitationMotion opening={look.opening} effect={look.effect} title={form.title} />
       {preview && form.status !== 'ACTIVE' && (
         <div className="inv-stack inv-notice">
           <p className="inv-sheet light">{t('Previewing a draft. Publish the form to start accepting responses.')}</p>

@@ -1,12 +1,13 @@
 'use client';
 
-import { CalendarHeart, MapPin, Palette, Plus, Trash2, Video } from 'lucide-react';
+import { Ban, CalendarHeart, Flower2, Leaf, MapPin, Palette, PartyPopper, Play, Plus, Sparkles, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
+import { REPLAY_EVENT } from '@/components/invitation/motion';
 import { useMemo } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { EVENT_KINDS, isTimeZone } from '@/lib/calendar';
-import { CARD_SHAPES, contrastRatio, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
+import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
 import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign } from '@/lib/types';
@@ -17,6 +18,15 @@ import { TextStyleControls } from './text-style-controls';
 const KIND_LABELS: Record<EventKind, string> = { wedding: 'Wedding', party: 'Party', birthday: 'Birthday', meeting: 'Meeting', conference: 'Conference', other: 'Other' };
 const ORNAMENT_LABELS = { none: 'None', rule: 'Rule', frame: 'Frame', corners: 'Corners' } as const;
 const SHAPE_LABELS = { auto: 'Fit', portrait: 'Portrait', square: 'Square', landscape: 'Landscape' } as const;
+const OPENING_LABELS = { none: 'None', reveal: 'Gentle reveal', envelope: 'Envelope' } as const;
+const EFFECT_META: Record<(typeof EFFECTS)[number], { label: string; Icon: LucideIcon }> = {
+  none: { label: 'No effect', Icon: Ban },
+  glitter: { label: 'Glitter', Icon: Sparkles },
+  balloons: { label: 'Balloons', Icon: PartyPopper },
+  flowers: { label: 'Flowers', Icon: Flower2 },
+  leaves: { label: 'Falling leaves', Icon: Leaf },
+  lasers: { label: 'Lasers', Icon: Zap },
+};
 
 /** A fresh event: next week, 6 pm, in the host's time zone. */
 export function newEvent(kind: EventKind = 'other'): EventDetails {
@@ -190,7 +200,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
   const d = resolveDesign(design, event.kind);
   const set = (patch: Partial<InvitationDesign>) => onChange({ ...(design ?? { preset: d.preset }), ...patch });
   // Switching preset swaps colours and type but keeps what the host chose on purpose.
-  const hostChoices: Partial<InvitationDesign> = { imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape };
+  const hostChoices: Partial<InvitationDesign> = { imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape, opening: design?.opening, effect: design?.effect };
   const inkOk = contrastRatio(d.ink, d.paper) >= 4.5;
   const accentOk = contrastRatio(d.accent, d.paper) >= 3;
 
@@ -264,7 +274,48 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
           { value: 'start', label: t('Left') },
         ]}
       />
-      <button type="button" onClick={() => onChange({ preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
+      <fieldset className="space-y-3 border-t border-slate-200 pt-4">
+        <legend className="sr-only">{t('Opening')}</legend>
+        <PillRow label={t('When a guest opens it')} value={d.opening} onChange={(opening) => set({ opening })} options={OPENINGS.map((o) => ({ value: o, label: t(OPENING_LABELS[o]) }))} />
+        <div>
+          <div className="mb-1.5 text-xs text-slate-500" id="fx-label">
+            {t('Effect')}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-labelledby="fx-label">
+            {EFFECTS.map((fx) => {
+              const { label, Icon } = EFFECT_META[fx];
+              const on = d.effect === fx;
+              return (
+                <button
+                  key={fx}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set({ effect: fx })}
+                  className={cn(
+                    'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium ring-1 ring-inset transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900',
+                    on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900 hover:ring-slate-400',
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden />
+                  {t(label)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent(REPLAY_EVENT))}
+          disabled={d.opening === 'none' && d.effect === 'none'}
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:ring-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+        >
+          <Play className="h-3.5 w-3.5" aria-hidden /> {t('Play it in Preview')}
+        </button>
+        <p className="text-[11px] text-slate-500">{t('Guests who turn motion off in their device settings see the page straight away.')}</p>
+      </fieldset>
+
+      <button type="button" onClick={() => onChange({ preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, shape: design?.shape, opening: design?.opening, effect: design?.effect })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
         {t('Reset colours and type to the preset')}
       </button>
     </div>

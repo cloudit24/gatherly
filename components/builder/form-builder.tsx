@@ -31,9 +31,10 @@ import { cloneField, createField, isChoice } from '@/lib/fields';
 import type { EventDetails, EventKind, FieldType, FormBranding, FormDTO, FormField, FormSchema, FormSettings, FormStatus } from '@/lib/types';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
+import { InvitationMotion, REPLAY_EVENT } from '@/components/invitation/motion';
+import { resolveDesign, withTemplateLook } from '@/lib/design';
 import { PageDesigner } from './page-designer';
 import { STARTER_FOR_KIND, starterPage } from '@/lib/page-layout';
-import { withTemplateLook } from '@/lib/design';
 import { INVITATION_TEMPLATES } from '@/lib/invitation-templates';
 import { newEvent, presetForKind } from './invitation-editors';
 import '@/app/invitation.css';
@@ -80,6 +81,16 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<'build' | 'page' | 'translate' | 'preview'>('build');
+  // Card design's Play button: show the preview and replay the opening there.
+  const [replay, setReplay] = useState(0);
+  useEffect(() => {
+    const play = () => {
+      setMode('preview');
+      setReplay((n) => n + 1);
+    };
+    window.addEventListener(REPLAY_EVENT, play);
+    return () => window.removeEventListener(REPLAY_EVENT, play);
+  }, []);
   // Phones show one builder panel at a time (bottom tab bar); large screens show all three side by side.
   const [panel, setPanel] = useState<'add' | 'canvas' | 'settings'>('canvas');
   const isSmall = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
@@ -490,8 +501,9 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
         </div>
       ) : mode === 'preview' && draft.schema.event ? (
         // Invitations: exactly the guest page (card, details card, reply card), nothing is saved.
-        <div className="flex-1 overflow-y-auto">
-          <div className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)}>
+        <div className="relative flex-1 overflow-y-auto">
+          <div key={replay} className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).opening}>
+            <InvitationMotion contained opening={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).opening} effect={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).effect} title={draft.title} />
             <InvitationPageRenderer
                 description={draft.description}
                 design={draft.schema.settings.design}

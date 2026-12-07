@@ -9,11 +9,14 @@
 - Calendar page and private feed.
 - Dashboard cards, insights, reports.
 - Page layouts (branch `feat/page-layouts`): grid model and sanitizer (`lib/page-layout.ts`), shared renderer (`components/invitation/page-renderer.tsx`), Page layout tab (`components/builder/page-designer.tsx`), a starter per template.
+- Text style, card shape, change template, twelve templates, opening and effects (branch `feat/invitation-motion`): `lib/text-style.ts`, `components/invitation/motion.tsx`, `withTemplateLook` in `lib/design.ts`.
 
 ## Open
 - Arabic and Tamil translations for the new strings (English shows until then).
 - The Android app in `mobile/` still carries FormCraft's name.
 - Internal environment variables keep the `FC_` prefix for compatibility.
+
+- Every invitation template passing `sanitizePage` is not unit-tested: `lib/invitation-templates.ts` imports modules Node's test runner can't load without `.ts` extensions.
 
 ## Commands
 - `npm test`, `npm run typecheck`, `npm run dev`
