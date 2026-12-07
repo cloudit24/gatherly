@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, CalendarHeart, Flower2, Leaf, MapPin, Palette, PartyPopper, Play, Plus, Sparkles, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
+import { Ban, Cake, CalendarHeart, Flower2, Leaf, MapPin, Palette, PartyPopper, Play, Plus, Rocket, Sparkles, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
 import { REPLAY_EVENT } from '@/components/invitation/motion';
 import { useMemo } from 'react';
 import { useT } from '@/components/i18n';
@@ -22,7 +22,9 @@ const OPENING_LABELS = { none: 'None', reveal: 'Gentle reveal', envelope: 'Envel
 const EFFECT_META: Record<(typeof EFFECTS)[number], { label: string; Icon: LucideIcon }> = {
   none: { label: 'No effect', Icon: Ban },
   glitter: { label: 'Glitter', Icon: Sparkles },
-  balloons: { label: 'Balloons', Icon: PartyPopper },
+  confetti: { label: 'Confetti', Icon: PartyPopper },
+  fireworks: { label: 'Fireworks', Icon: Rocket },
+  balloons: { label: 'Balloons', Icon: Cake },
   flowers: { label: 'Flowers', Icon: Flower2 },
   leaves: { label: 'Falling leaves', Icon: Leaf },
   lasers: { label: 'Lasers', Icon: Zap },

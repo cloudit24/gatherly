@@ -876,6 +876,50 @@ body:has(.inv-page) {
   background: linear-gradient(to top, var(--color-accent), transparent 85%);
   box-shadow: 0 0 12px var(--color-accent);
 }
+.inv-fx[data-effect='confetti'] .inv-fx__piece {
+  height: calc(var(--size) * 1.8);
+}
+.inv-fx__strip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  animation: inv-flip 700ms linear infinite;
+}
+/* Fireworks: each spark starts at its burst's spot and flies out along its own angle. */
+.inv-fx[data-effect='fireworks'] .inv-fx__piece {
+  top: var(--y);
+  width: var(--size);
+  height: calc(var(--size) * 3);
+  animation: inv-burst var(--dur) cubic-bezier(0.15, 0.6, 0.3, 1) var(--delay) both;
+}
+.inv-fx__spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+@keyframes inv-burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--dist) * -1)) scale(1);
+  }
+}
+@keyframes inv-flip {
+  to {
+    transform: rotate3d(1, 0.4, 0, 360deg);
+  }
+}
 @keyframes inv-fall {
   from {
     transform: translate3d(0, -12vh, 0) rotate(0deg);
