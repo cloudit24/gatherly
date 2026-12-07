@@ -28,6 +28,8 @@ export const PRESETS: PresetDef[] = [
   { id: 'deco', name: 'Deco', note: 'Teal and brass, a framed card', paper: '#0F3D3E', ink: '#F6E7C8', accent: '#E2B457', font: 'serif', ornament: 'frame', align: 'center' },
   { id: 'blossom', name: 'Blossom', note: 'Blush paper and plum ink, a script name', paper: '#F7E4E1', ink: '#46182F', accent: '#A3355A', font: 'script', ornament: 'corners', align: 'center' },
   { id: 'sky', name: 'Sky', note: 'Pale blue and soft type, for little ones', paper: '#E2EDF6', ink: '#17304A', accent: '#2C6699', font: 'sans', ornament: 'none', align: 'center' },
+  { id: 'slate', name: 'Slate', note: 'Graphite and teal, clean sans, for business', paper: '#23272E', ink: '#EEF1F4', accent: '#4FB3A9', font: 'sans', ornament: 'rule', align: 'start' },
+  { id: 'harbour', name: 'Harbour', note: 'Blue-grey paper and navy ink, a quiet serif', paper: '#E6ECF1', ink: '#142A44', accent: '#2D5F8B', font: 'serif', ornament: 'rule', align: 'center' },
   { id: 'laurel', name: 'Laurel', note: 'Deep green and gold, for milestones', paper: '#1E3A2C', ink: '#F3EBD3', accent: '#DDB75C', font: 'serif', ornament: 'frame', align: 'center' },
 ];
 
@@ -37,7 +39,9 @@ export const FONT_NAMES: Record<DesignFont, string> = { serif: 'Young Serif', sc
 export const ORNAMENTS: DesignOrnament[] = ['none', 'rule', 'frame', 'corners'];
 export const CARD_SHAPES: CardShape[] = ['auto', 'portrait', 'square', 'landscape'];
 export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope'];
-export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'balloons', 'flowers', 'leaves', 'lasers'];
+export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'confetti', 'balloons', 'fireworks', 'flowers', 'leaves', 'lasers', 'shimmer', 'dots', 'lines'];
+/** Quiet effects for business invitations; the rest are for celebrations. */
+export const PROFESSIONAL_EFFECTS: InvitationEffect[] = ['shimmer', 'dots', 'lines'];
 
 /** The preset each kind of event starts with. */
 export const PRESET_FOR_KIND: Record<EventKind, DesignPreset> = {

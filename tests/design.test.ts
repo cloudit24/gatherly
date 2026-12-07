@@ -56,10 +56,11 @@ test('changing template swaps the look and keeps words, questions, event and pho
 });
 
 test('opening and effect are kept when known and default to none', () => {
+  for (const effect of ['lasers', 'fireworks', 'confetti', 'shimmer', 'dots', 'lines']) assert.equal(sanitizeDesign({ preset: PRESETS[0].id, effect }, () => '')!.effect, effect);
   const d = sanitizeDesign({ preset: PRESETS[0].id, opening: 'envelope', effect: 'lasers' }, () => '')!;
   assert.equal(d.opening, 'envelope');
   assert.equal(d.effect, 'lasers');
-  const bad = sanitizeDesign({ preset: PRESETS[0].id, opening: 'explode', effect: 'fireworks' }, () => '')!;
+  const bad = sanitizeDesign({ preset: PRESETS[0].id, opening: 'explode', effect: 'smoke' }, () => '')!;
   assert.equal(bad.opening, undefined);
   assert.equal(bad.effect, undefined);
   const r = resolveDesign({ preset: PRESETS[0].id });

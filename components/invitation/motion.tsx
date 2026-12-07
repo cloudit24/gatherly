@@ -7,7 +7,7 @@ import type { InvitationEffect, InvitationOpening } from '@/lib/types';
 /** Fired by the builder's Play button so the preview replays the opening and effect. */
 export const REPLAY_EVENT = 'gatherly:replay-opening';
 
-const EFFECT_MS = 7000;
+const EFFECT_MS = 9000;
 const AUTO_OPEN_MS = 2600;
 const OPEN_MS = 1500;
 
@@ -88,32 +88,62 @@ export function InvitationMotion({ opening, effect, title, contained }: { openin
   );
 }
 
-const COUNT: Record<Exclude<InvitationEffect, 'none'>, number> = { glitter: 40, balloons: 16, flowers: 26, leaves: 24, lasers: 6 };
+type Fx = Exclude<InvitationEffect, 'none'>;
+
+/** How many pieces each effect uses, how spread out they start, and their duration and size ranges (base + random extra). */
+const SPEC: Record<Fx, { count: number; spread: number; dur: [number, number]; size: [number, number] }> = {
+  glitter: { count: 40, spread: 2.4, dur: [3.2, 2.2], size: [8, 12] },
+  balloons: { count: 16, spread: 2.4, dur: [4.5, 2], size: [34, 22] },
+  flowers: { count: 26, spread: 2.4, dur: [3.2, 2.2], size: [16, 12] },
+  leaves: { count: 24, spread: 2.4, dur: [3.2, 2.2], size: [16, 12] },
+  lasers: { count: 6, spread: 0.6, dur: [2.2, 0], size: [4, 0] },
+  fireworks: { count: 6 * 14, spread: 0, dur: [1.3, 0.4], size: [5, 3] },
+  confetti: { count: 60, spread: 1.8, dur: [3, 2], size: [7, 5] },
+  shimmer: { count: 2, spread: 0, dur: [1.8, 0], size: [0, 0] },
+  dots: { count: 22, spread: 3, dur: [6, 3], size: [5, 6] },
+  lines: { count: 4, spread: 0, dur: [3.2, 0], size: [0, 0] },
+};
+const SPARKS = 14;
 
 /** A seeded spread so every piece differs but the server and client never need to agree (client only). */
-function pieces(effect: Exclude<InvitationEffect, 'none'>) {
-  return Array.from({ length: COUNT[effect] }, (_, i) => {
-    const r = (k: number) => {
-      const x = Math.sin((i + 1) * 9301 + k * 49297) * 233280;
+function pieces(effect: Fx) {
+  const spec = SPEC[effect];
+  return Array.from({ length: spec.count }, (_, i) => {
+    const rand = (seed: number, k: number) => {
+      const x = Math.sin((seed + 1) * 9301 + k * 49297) * 233280;
       return x - Math.floor(x);
     };
-    return {
-      i,
-      style: {
-        '--x': `${Math.round(r(1) * 100)}%`,
-        '--drift': `${Math.round((r(2) - 0.5) * 160)}px`,
-        '--spin': `${Math.round((r(3) - 0.5) * 720)}deg`,
-        '--delay': `${(r(4) * (effect === 'lasers' ? 0.6 : 2.4)).toFixed(2)}s`,
-        '--dur': `${(effect === 'balloons' ? 4.5 + r(5) * 2 : effect === 'lasers' ? 2.2 : 3.2 + r(5) * 2.2).toFixed(2)}s`,
-        '--size': `${Math.round((effect === 'balloons' ? 34 : effect === 'glitter' ? 8 : 16) + r(6) * (effect === 'balloons' ? 22 : 12))}px`,
-        '--tone': i % 3,
-        '--side': i % 2 ? 1 : -1,
-      } as CSSProperties,
+    const r = (k: number) => rand(i, k);
+    const style: Record<string, string | number> = {
+      '--x': `${Math.round(r(1) * 100)}%`,
+      '--drift': `${Math.round((r(2) - 0.5) * 160)}px`,
+      '--spin': `${Math.round((r(3) - 0.5) * 720)}deg`,
+      '--delay': `${(r(4) * spec.spread).toFixed(2)}s`,
+      '--dur': `${(spec.dur[0] + r(5) * spec.dur[1]).toFixed(2)}s`,
+      '--size': `${Math.round(spec.size[0] + r(6) * spec.size[1])}px`,
+      '--side': i % 2 ? 1 : -1,
     };
+    if (effect === 'fireworks') {
+      // Bursts of sparks: each burst has its own spot and starts a little after the last one.
+      const burst = Math.floor(i / SPARKS);
+      const b = (k: number) => rand(1000 + burst, k);
+      style['--x'] = `${Math.round(12 + b(1) * 76)}%`;
+      style['--y'] = `${Math.round(10 + b(2) * 45)}%`;
+      style['--a'] = `${Math.round(((i % SPARKS) * 360) / SPARKS + b(3) * 20)}deg`;
+      style['--dist'] = `${Math.round(70 + b(4) * 60 + r(7) * 20)}px`;
+      style['--delay'] = `${(burst * 0.55 + b(5) * 0.2).toFixed(2)}s`;
+    }
+    if (effect === 'shimmer') style['--delay'] = `${(0.2 + i * 1.1).toFixed(2)}s`;
+    if (effect === 'lines') {
+      // Thin rules at even heights, drawn in from alternate edges one after another.
+      style['--y'] = `${18 + i * 20}%`;
+      style['--delay'] = `${(i * 0.25).toFixed(2)}s`;
+    }
+    return { i, style: style as CSSProperties };
   });
 }
 
-function Effect({ effect, contained }: { effect: Exclude<InvitationEffect, 'none'>; contained?: boolean }) {
+function Effect({ effect, contained }: { effect: Fx; contained?: boolean }) {
   const list = useMemo(() => pieces(effect), [effect]);
   return (
     <div className="inv-fx" data-effect={effect} data-contained={contained || undefined} aria-hidden>
@@ -126,7 +156,7 @@ function Effect({ effect, contained }: { effect: Exclude<InvitationEffect, 'none
   );
 }
 
-function Shape({ effect }: { effect: Exclude<InvitationEffect, 'none'> }) {
+function Shape({ effect }: { effect: Fx }) {
   switch (effect) {
     case 'glitter':
       return (
@@ -160,5 +190,15 @@ function Shape({ effect }: { effect: Exclude<InvitationEffect, 'none'> }) {
       );
     case 'lasers':
       return <span className="inv-fx__beam" />;
+    case 'fireworks':
+      return <span className="inv-fx__spark" />;
+    case 'confetti':
+      return <span className="inv-fx__strip" />;
+    case 'shimmer':
+      return <span className="inv-fx__band" />;
+    case 'dots':
+      return <span className="inv-fx__dot" />;
+    case 'lines':
+      return <span className="inv-fx__line" />;
   }
 }

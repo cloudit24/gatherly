@@ -9,13 +9,14 @@ First Gatherly release, forked from FormCraft.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Added
-- Opening and effects: a guest page can open with a gentle reveal or an envelope the guest opens, then play glitter, balloons, flowers, falling leaves or lasers once. Set in Card design, with a Play button for the preview. Guests with reduced motion, or without scripts, get the page at once.
+- Google Maps location for the venue: paste a place's share link, or guests get an "Open in Google Maps" search for the venue and address. Links only, nothing embedded.
+- Opening and effects: a guest page can open with a gentle reveal or an envelope the guest opens, then play glitter, confetti, balloons, fireworks, flowers, falling leaves or lasers once, or a quiet professional one: shimmer, rising dots or accent lines. Set in Card design, with a Play button for the preview. Guests with reduced motion, or without scripts, get the page at once.
 - Change template on any invitation, published or not: swaps the card design and page layout and keeps the wording, questions, event, guests, replies, photo and opening line.
 - Page layout: column widths sit first in the row panel, with a Swap columns button.
 - Card shape in Card design: fit the words, portrait, square or landscape. Long text grows the card rather than being cut off.
 - Text style: size (small to extra large), bold, italic and underline for heading and text blocks and for the card's title and message.
-- Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and twelve invitation templates.
-- Card designer with nine presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
+- Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and nineteen invitation templates, seven of them for business meetings (board, client, webinar, product launch, away day, training, networking).
+- Card designer with eleven presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
 - Guest page: invitation card, details card, reply card, add to calendar (.ics, Google, Outlook), local-time hint.
 - RSVP and party-size questions, questions shown only for certain answers, prefill from the guest list, private meeting links revealed after a "coming" reply, replies closed after the reply-by date or when full.
 - Guest list: personal links, paste import, status, send links by email or WhatsApp, new link, CSV export.

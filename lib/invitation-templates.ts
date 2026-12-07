@@ -16,6 +16,13 @@ export type InvitationTemplateId =
   | 'inv-housewarming'
   | 'inv-holiday'
   | 'inv-meeting'
+  | 'inv-board'
+  | 'inv-client'
+  | 'inv-webinar'
+  | 'inv-launch'
+  | 'inv-away-day'
+  | 'inv-training'
+  | 'inv-networking'
   | 'inv-workshop'
   | 'inv-blank';
 
@@ -318,6 +325,222 @@ const BASE_TEMPLATES: InvitationTemplate[] = [
     },
   },
   {
+    id: 'inv-board',
+    name: 'Board meeting',
+    tagline: 'In person, with the agenda and a place to suggest items.',
+    title: 'Board meeting',
+    description: 'Quarterly meeting of the board.',
+    category: 'Business',
+    tags: ['meeting', 'board'],
+    build: () => {
+      const d = inDays(21, '09:00');
+      return schema(
+        replyCard({ kind: 'meeting', maybe: false, party: 1, email: true, extras: [{ type: 'textarea', label: 'Items you want on the agenda', required: false, placeholder: 'Optional' }] }),
+        {
+          kind: 'meeting',
+          start: d.start,
+          end: d.at('11:00'),
+          timezone: 'UTC',
+          mode: 'in_person',
+          venue: { name: 'Boardroom', address: 'Street, city' },
+          agenda: [
+            { id: uid('a_'), time: '09:00', title: 'Welcome and apologies' },
+            { id: uid('a_'), time: '09:15', title: 'Minutes of the last meeting' },
+            { id: uid('a_'), time: '09:30', title: 'Reports' },
+            { id: uid('a_'), time: '10:30', title: 'Any other business' },
+          ],
+          rsvpBy: inDays(14, '00:00').date,
+        },
+        'Send reply',
+      );
+    },
+  },
+  {
+    id: 'inv-client',
+    name: 'Client meeting',
+    tagline: 'At the office or online; guests say how they will join.',
+    title: 'Meeting with your team',
+    description: 'A short meeting to review progress and next steps.',
+    category: 'Business',
+    tags: ['meeting', 'client'],
+    build: () => {
+      const d = inDays(10, '14:00');
+      return schema(
+        replyCard({
+          kind: 'meeting',
+          maybe: true,
+          party: 1,
+          email: true,
+          extras: [
+            { type: 'text', label: 'Company', required: false },
+            { type: 'radio', label: 'How will you join?', required: true, options: [opt('In person'), opt('Online')] },
+          ],
+        }),
+        {
+          kind: 'meeting',
+          start: d.start,
+          end: d.at('15:00'),
+          timezone: 'UTC',
+          mode: 'hybrid',
+          venue: { name: 'Our office', address: 'Street, city' },
+          online: { url: 'https://meet.example.com/your-meeting', revealAfterRsvp: true },
+        },
+        'Send reply',
+      );
+    },
+  },
+  {
+    id: 'inv-webinar',
+    name: 'Webinar',
+    tagline: 'Online only; the link goes to people who register.',
+    title: 'Webinar title',
+    description: 'A live online session with time for questions.',
+    category: 'Business',
+    tags: ['webinar', 'online'],
+    build: () => {
+      const d = inDays(14, '16:00');
+      return schema(
+        replyCard({
+          kind: 'conference',
+          maybe: false,
+          party: 1,
+          email: true,
+          extras: [
+            { type: 'text', label: 'Company or organisation', required: false },
+            { type: 'textarea', label: 'Questions for the speaker', required: false, placeholder: 'Optional' },
+          ],
+        }),
+        { kind: 'conference', start: d.start, end: d.at('17:00'), timezone: 'UTC', mode: 'online', online: { url: 'https://meet.example.com/your-webinar', revealAfterRsvp: true }, capacity: 100 },
+        'Register',
+      );
+    },
+  },
+  {
+    id: 'inv-launch',
+    name: 'Product launch',
+    tagline: 'An evening launch with a guest, company and dietary needs.',
+    title: 'Product launch',
+    description: 'Be the first to see what we have been building.',
+    category: 'Business',
+    tags: ['launch', 'event'],
+    build: () => {
+      const d = inDays(30, '18:30');
+      return schema(
+        replyCard({
+          kind: 'conference',
+          maybe: false,
+          party: 2,
+          email: true,
+          extras: [
+            { type: 'text', label: 'Company and role', required: false },
+            { type: 'text', label: 'Allergies or dietary needs', required: false, placeholder: 'Optional' },
+          ],
+        }),
+        { kind: 'conference', start: d.start, end: d.at('21:30'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Venue name', address: 'Street, city' }, dressCode: 'Business', capacity: 150, rsvpBy: inDays(21, '00:00').date },
+        'Register',
+      );
+    },
+  },
+  {
+    id: 'inv-away-day',
+    name: 'Team away day',
+    tagline: 'A day out of the office: programme, transport and food.',
+    title: 'Team away day',
+    description: 'A day together away from the office.',
+    category: 'Business',
+    tags: ['team', 'offsite'],
+    build: () => {
+      const d = inDays(28, '09:30');
+      return schema(
+        replyCard({
+          kind: 'meeting',
+          maybe: true,
+          party: 1,
+          extras: [
+            { type: 'radio', label: 'Do you need transport?', required: true, options: [opt('Yes'), opt('No')] },
+            { type: 'text', label: 'Allergies or dietary needs', required: false, placeholder: 'Optional' },
+          ],
+        }),
+        {
+          kind: 'meeting',
+          start: d.start,
+          end: d.at('17:00'),
+          timezone: 'UTC',
+          mode: 'in_person',
+          venue: { name: 'Venue name', address: 'Street, city' },
+          dressCode: 'Casual',
+          agenda: [
+            { id: uid('a_'), time: '09:30', title: 'Coffee' },
+            { id: uid('a_'), time: '10:00', title: 'Morning session' },
+            { id: uid('a_'), time: '12:30', title: 'Lunch' },
+            { id: uid('a_'), time: '14:00', title: 'Afternoon activity' },
+          ],
+        },
+      );
+    },
+  },
+  {
+    id: 'inv-training',
+    name: 'Training session',
+    tagline: 'In the room or online, with sessions to pick and a seat limit.',
+    title: 'Training session',
+    description: 'A hands-on session. Join in the room or online.',
+    category: 'Business',
+    tags: ['training', 'meeting'],
+    build: () => {
+      const d = inDays(18, '10:00');
+      return schema(
+        replyCard({
+          kind: 'conference',
+          maybe: false,
+          party: 1,
+          email: true,
+          extras: [
+            { type: 'radio', label: 'How will you attend?', required: true, options: [opt('In the room'), opt('Online')] },
+            { type: 'checkbox', label: 'Sessions you plan to join', required: false, options: [opt('Morning session'), opt('Afternoon session')] },
+          ],
+        }),
+        {
+          kind: 'conference',
+          start: d.start,
+          end: d.at('15:00'),
+          timezone: 'UTC',
+          mode: 'hybrid',
+          venue: { name: 'Training room', address: 'Street, city' },
+          online: { url: 'https://meet.example.com/your-training', revealAfterRsvp: true },
+          capacity: 20,
+        },
+        'Register',
+      );
+    },
+  },
+  {
+    id: 'inv-networking',
+    name: 'Networking event',
+    tagline: 'Company, role and what guests would like to talk about.',
+    title: 'Networking evening',
+    description: 'Meet people from across the industry.',
+    category: 'Business',
+    tags: ['networking', 'event'],
+    build: () => {
+      const d = inDays(24, '18:00');
+      return schema(
+        replyCard({
+          kind: 'conference',
+          maybe: true,
+          party: 1,
+          email: true,
+          extras: [
+            { type: 'text', label: 'Company and role', required: false },
+            { type: 'text', label: 'What would you like to talk about?', required: false, placeholder: 'Optional' },
+          ],
+        }),
+        { kind: 'conference', start: d.start, end: d.at('21:00'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Venue name', address: 'Street, city' }, dressCode: 'Business casual' },
+        'Register',
+      );
+    },
+  },
+  {
     id: 'inv-blank',
     name: 'Blank invitation',
     tagline: 'Name, reply and party size; add the rest yourself.',
@@ -347,6 +570,13 @@ const TEMPLATE_LOOK: Record<InvitationTemplateId, { starter: StarterId; design?:
   'inv-housewarming': { starter: 'classic', design: { preset: 'letterpress', shape: 'landscape', opening: 'reveal', effect: 'leaves' } },
   'inv-holiday': { starter: 'hero', design: { preset: 'deco', opening: 'envelope', effect: 'glitter' } },
   'inv-meeting': { starter: 'split' },
+  'inv-board': { starter: 'split', design: { preset: 'harbour', opening: 'reveal', effect: 'lines' } },
+  'inv-client': { starter: 'side', design: { preset: 'memo', opening: 'reveal', effect: 'shimmer' } },
+  'inv-webinar': { starter: 'magazine', design: { preset: 'slate', opening: 'reveal', effect: 'dots' } },
+  'inv-launch': { starter: 'hero', design: { preset: 'slate', opening: 'envelope', effect: 'fireworks' } },
+  'inv-away-day': { starter: 'magazine', design: { preset: 'harbour', opening: 'reveal', effect: 'dots' } },
+  'inv-training': { starter: 'split', design: { preset: 'memo', opening: 'reveal', effect: 'lines' } },
+  'inv-networking': { starter: 'hero', design: { preset: 'deco', opening: 'reveal', effect: 'shimmer' } },
   'inv-workshop': { starter: 'magazine' },
   'inv-blank': { starter: 'classic' },
 };
