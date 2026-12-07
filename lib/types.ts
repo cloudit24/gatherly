@@ -188,6 +188,10 @@ export type DesignOrnament = 'none' | 'rule' | 'frame' | 'corners';
 /** Card proportions: auto fits the words; the others keep a printed card's shape (a minimum, never cropping). */
 export type CardShape = 'auto' | 'portrait' | 'square' | 'landscape';
 /** How the guest page appears when opened, and the effect that plays once it is open. */
+/** What sits behind the card: a tint of the card colour, the host's colour, or the host's photo. */
+export type PageBackground = 'card' | 'colour' | 'photo';
+/** How much a background photo is washed toward the page tint so the page around the card stays calm. */
+export type BackgroundDim = 'none' | 'light' | 'strong';
 export type InvitationOpening = 'none' | 'reveal' | 'envelope';
 export type InvitationEffect = 'none' | 'glitter' | 'balloons' | 'flowers' | 'leaves' | 'lasers' | 'fireworks' | 'confetti' | 'shimmer' | 'dots' | 'lines';
 
@@ -210,6 +214,12 @@ export interface InvitationDesign {
   /** Size and emphasis of the card's title and of its message. */
   titleStyle?: TextStyle;
   messageStyle?: TextStyle;
+  /** The page around the card ('card' = a tint of the card's paper). */
+  background?: PageBackground;
+  backgroundColour?: string;
+  /** Uploaded photo behind the card (/api/uploads/…). */
+  backgroundUrl?: string;
+  backgroundDim?: BackgroundDim;
 }
 
 export type AlertChannel = 'email' | 'whatsapp' | 'telegram';

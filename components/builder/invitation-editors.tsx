@@ -7,7 +7,7 @@ import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { EVENT_KINDS, isTimeZone, venueMapLink } from '@/lib/calendar';
-import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
+import { BACKGROUNDS, BACKGROUND_DIMS, hostBackground, CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
 import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign, InvitationEffect } from '@/lib/types';
@@ -18,6 +18,8 @@ import { TextStyleControls } from './text-style-controls';
 const KIND_LABELS: Record<EventKind, string> = { wedding: 'Wedding', party: 'Party', birthday: 'Birthday', meeting: 'Meeting', conference: 'Conference', other: 'Other' };
 const ORNAMENT_LABELS = { none: 'None', rule: 'Rule', frame: 'Frame', corners: 'Corners' } as const;
 const SHAPE_LABELS = { auto: 'Fit', portrait: 'Portrait', square: 'Square', landscape: 'Landscape' } as const;
+const BACKGROUND_LABELS = { card: 'From the card', colour: 'Colour', photo: 'Photo' } as const;
+const DIM_LABELS = { none: 'None', light: 'Light', strong: 'Strong' } as const;
 const OPENING_LABELS = { none: 'None', reveal: 'Gentle reveal', envelope: 'Envelope' } as const;
 const EFFECT_META: Record<(typeof EFFECTS)[number], { label: string; Icon: LucideIcon }> = {
   none: { label: 'No effect', Icon: Ban },
@@ -218,7 +220,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
   const d = resolveDesign(design, event.kind);
   const set = (patch: Partial<InvitationDesign>) => onChange({ ...(design ?? { preset: d.preset }), ...patch });
   // Switching preset swaps colours and type but keeps what the host chose on purpose.
-  const hostChoices: Partial<InvitationDesign> = { imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape, opening: design?.opening, effect: design?.effect };
+  const hostChoices: Partial<InvitationDesign> = { ...hostBackground(design), imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape, opening: design?.opening, effect: design?.effect };
   const inkOk = contrastRatio(d.ink, d.paper) >= 4.5;
   const accentOk = contrastRatio(d.accent, d.paper) >= 3;
 
@@ -293,6 +295,23 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
         ]}
       />
       <fieldset className="space-y-3 border-t border-slate-200 pt-4">
+        <legend className="sr-only">{t('Page background')}</legend>
+        <PillRow label={t('Page background')} value={d.background} onChange={(background) => set({ background })} options={BACKGROUNDS.map((b) => ({ value: b, label: t(BACKGROUND_LABELS[b]) }))} />
+        {d.background === 'colour' && (
+          <label className="block">
+            <span className="label">{t('Background colour')}</span>
+            <input type="color" className="h-10 w-full cursor-pointer rounded-md border border-slate-200 bg-white p-1" value={(d.backgroundColour ?? d.paper).toLowerCase()} onChange={(e) => set({ backgroundColour: e.target.value.toUpperCase() })} />
+          </label>
+        )}
+        {d.background === 'photo' && (
+          <>
+            <ImageUpload label={t('Background photo')} variant="cover" value={design?.backgroundUrl} onChange={(backgroundUrl) => set({ backgroundUrl })} />
+            <PillRow label={t('Soften the photo')} value={d.backgroundDim} onChange={(backgroundDim) => set({ backgroundDim })} options={BACKGROUND_DIMS.map((b) => ({ value: b, label: t(DIM_LABELS[b]) }))} />
+          </>
+        )}
+      </fieldset>
+
+      <fieldset className="space-y-3 border-t border-slate-200 pt-4">
         <legend className="sr-only">{t('Opening')}</legend>
         <PillRow label={t('When a guest opens it')} value={d.opening} onChange={(opening) => set({ opening })} options={OPENINGS.map((o) => ({ value: o, label: t(OPENING_LABELS[o]) }))} />
         <div>
@@ -340,7 +359,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
         <p className="text-[11px] text-slate-500">{t('Guests who turn motion off in their device settings see the page straight away.')}</p>
       </fieldset>
 
-      <button type="button" onClick={() => onChange({ preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, shape: design?.shape, opening: design?.opening, effect: design?.effect })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
+      <button type="button" onClick={() => onChange({ ...hostBackground(design), preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, shape: design?.shape, opening: design?.opening, effect: design?.effect })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
         {t('Reset colours and type to the preset')}
       </button>
     </div>

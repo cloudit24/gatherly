@@ -29,7 +29,7 @@
   --color-ink: var(--inv-ink, var(--inv-default-ink));
   --color-accent: var(--inv-accent, var(--inv-default-accent));
   --color-on-accent: var(--inv-on-accent, var(--inv-default-on-accent));
-  --color-table: color-mix(in oklab, var(--color-paper) 82%, var(--color-ink) 18%);
+  --color-table: var(--inv-table, color-mix(in oklab, var(--color-paper) 82%, var(--color-ink) 18%));
   --color-sheet: var(--inv-sheet);
   --color-sheet-ink: var(--inv-sheet-ink);
   --color-sheet-muted: var(--inv-sheet-muted);
@@ -59,7 +59,13 @@ body:has(.inv-page) {
 
 .inv-page {
   min-height: 100vh;
-  background: var(--color-table);
+  /* The host's photo (if any) sits under a wash of the page tint; --inv-table-dim sets how strong. */
+  background-color: var(--color-table);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-table) var(--inv-table-dim, 0%), transparent), color-mix(in oklab, var(--color-table) var(--inv-table-dim, 0%), transparent)),
+    var(--inv-table-image, none);
+  background-size: cover;
+  background-position: center;
   color: var(--color-sheet-ink);
   font-family: var(--font-body);
   font-size: 17px;
@@ -76,6 +82,7 @@ body:has(.inv-page) {
 .inv-page--inline {
   min-height: 0;
   background: none;
+  background-image: none;
   padding: var(--space-4) 0 var(--space-8);
 }
 
