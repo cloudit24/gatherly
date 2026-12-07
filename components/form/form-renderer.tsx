@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, L
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { I18nProvider, useI18n } from '@/components/i18n';
 import { Button } from '@/components/ui';
-import { formLayout } from '@/lib/form-layout';
+import { formLayoutOf } from '@/lib/form-layout';
 import { formLanguages, localizeForm } from '@/lib/form-i18n';
 import { dirOf, isLocale, LOCALES, matchLocale } from '@/lib/i18n';
 import { computeScore, type ScoreResult } from '@/lib/scoring';
@@ -66,7 +66,7 @@ export function FormRenderer(props: Props) {
   // Language order: the link's ?lang=, then the form's "Opens in" choice, then the visitor's browser, then the primary language.
   const openLanguage = props.schema.settings.openLanguage && languages.includes(props.schema.settings.openLanguage) ? props.schema.settings.openLanguage : null;
   const [lang, setLang] = useState(() => (props.initialLanguage && languages.includes(props.initialLanguage) ? props.initialLanguage : openLanguage ?? languages[0]));
-  const layout = formLayout(props.schema.settings);
+  const layout = formLayoutOf(props.schema);
 
   // Prefer the browser's language when neither the link nor the form chose one.
   useEffect(() => {

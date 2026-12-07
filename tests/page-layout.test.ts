@@ -121,3 +121,11 @@ test('headings and text keep size and emphasis; anything else is dropped', () =>
   assert.deepEqual(h, { id: 'h', type: 'heading', text: 'Hi', size: 'xl', bold: true, underline: true, align: 'center' });
   assert.deepEqual(x, { id: 'x', type: 'text', text: 'Body', size: 'm', italic: true, align: 'start' });
 });
+
+test('invitations ignore the form looks that rearrange the page', async () => {
+  const { formLayoutOf } = await import('../lib/form-layout.ts');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'split' } }), 'classic');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'minimal' } }), 'classic');
+  assert.equal(formLayoutOf({ event: {}, settings: { layout: 'steps' } }), 'steps');
+  assert.equal(formLayoutOf({ settings: { layout: 'split' } }), 'split');
+});
