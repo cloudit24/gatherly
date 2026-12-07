@@ -2,10 +2,22 @@
 import { DEFAULT_SETTINGS, opt } from './fields';
 import { PRESET_FOR_KIND } from './design';
 import { starterPage, type StarterId } from './page-layout';
-import type { EventDetails, EventKind, FormField, FormSchema } from './types';
+import type { EventDetails, EventKind, FormField, FormSchema, InvitationDesign } from './types';
 import { uid } from './utils';
 
-export type InvitationTemplateId = 'inv-wedding' | 'inv-birthday' | 'inv-dinner' | 'inv-meeting' | 'inv-workshop' | 'inv-blank';
+export type InvitationTemplateId =
+  | 'inv-wedding'
+  | 'inv-engagement'
+  | 'inv-anniversary'
+  | 'inv-birthday'
+  | 'inv-baby-shower'
+  | 'inv-graduation'
+  | 'inv-dinner'
+  | 'inv-housewarming'
+  | 'inv-holiday'
+  | 'inv-meeting'
+  | 'inv-workshop'
+  | 'inv-blank';
 
 const f = (field: Omit<FormField, 'id'>): FormField => ({ id: uid('f_'), ...field });
 
@@ -198,6 +210,114 @@ const BASE_TEMPLATES: InvitationTemplate[] = [
     },
   },
   {
+    id: 'inv-engagement',
+    name: 'Engagement party',
+    tagline: 'Yes or no, party size and a note; a blush card with a script name.',
+    title: 'Our engagement',
+    description: 'Come and celebrate with us.',
+    category: 'Invitations',
+    tags: ['party', 'engagement'],
+    build: () => {
+      const d = inDays(45, '19:00');
+      return schema(
+        replyCard({ kind: 'party', maybe: false, party: 2, yes: 'Joyfully accepts', no: 'Regretfully declines', extras: [{ type: 'text', label: 'Allergies or dietary needs', required: false, placeholder: 'Optional' }] }),
+        { kind: 'party', start: d.start, end: d.at('23:00'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Venue name', address: 'Street, city' }, dressCode: 'Smart', rsvpBy: inDays(30, '00:00').date },
+      );
+    },
+  },
+  {
+    id: 'inv-anniversary',
+    name: 'Anniversary',
+    tagline: 'A letter-style page for a dinner or a party.',
+    title: 'Our anniversary',
+    description: 'Join us to mark the years together.',
+    category: 'Invitations',
+    tags: ['party', 'anniversary'],
+    build: () => {
+      const d = inDays(40, '19:30');
+      return schema(
+        replyCard({ kind: 'party', maybe: true, party: 2, extras: [{ type: 'text', label: 'Anything you don’t eat?', required: false, placeholder: 'Optional' }] }),
+        { kind: 'party', start: d.start, end: d.at('23:30'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Venue name', address: 'Street, city' }, rsvpBy: inDays(25, '00:00').date },
+      );
+    },
+  },
+  {
+    id: 'inv-baby-shower',
+    name: 'Baby shower',
+    tagline: 'Yes, maybe or no, party size and a wish for the baby.',
+    title: 'Baby shower',
+    description: 'Help us welcome the little one.',
+    category: 'Invitations',
+    tags: ['party', 'baby'],
+    build: () => {
+      const d = inDays(30, '15:00');
+      return schema(
+        replyCard({ kind: 'party', maybe: true, party: 2, extras: [{ type: 'textarea', label: 'A wish for the baby', required: false, placeholder: 'Optional' }] }),
+        { kind: 'party', start: d.start, end: d.at('18:00'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Our place', address: 'Street, city' }, rsvpBy: inDays(21, '00:00').date },
+      );
+    },
+  },
+  {
+    id: 'inv-graduation',
+    name: 'Graduation',
+    tagline: 'In person or online, with a programme for the day.',
+    title: 'Graduation party',
+    description: 'Celebrate the graduate with us.',
+    category: 'Invitations',
+    tags: ['party', 'graduation'],
+    build: () => {
+      const d = inDays(35, '16:00');
+      return schema(
+        replyCard({ kind: 'party', maybe: true, party: 3 }),
+        {
+          kind: 'party',
+          start: d.start,
+          end: d.at('20:00'),
+          timezone: 'UTC',
+          mode: 'in_person',
+          venue: { name: 'Venue name', address: 'Street, city' },
+          agenda: [
+            { id: uid('a_'), time: '16:00', title: 'Welcome' },
+            { id: uid('a_'), time: '17:00', title: 'Speeches' },
+            { id: uid('a_'), time: '18:00', title: 'Dinner' },
+          ],
+        },
+      );
+    },
+  },
+  {
+    id: 'inv-housewarming',
+    name: 'Housewarming',
+    tagline: 'Drop in any time; a simple card with the address.',
+    title: 'Housewarming',
+    description: 'We’ve moved. Come and see the new place.',
+    category: 'Invitations',
+    tags: ['party', 'housewarming'],
+    build: () => {
+      const d = inDays(21, '14:00');
+      return schema(
+        replyCard({ kind: 'party', maybe: true, party: 4 }),
+        { kind: 'party', start: d.start, end: d.at('20:00'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Our new place', address: 'Street, city' } },
+      );
+    },
+  },
+  {
+    id: 'inv-holiday',
+    name: 'Eid or holiday gathering',
+    tagline: 'Family and friends, party size and dietary needs.',
+    title: 'Holiday gathering',
+    description: 'Join us to celebrate together.',
+    category: 'Invitations',
+    tags: ['party', 'holiday', 'eid'],
+    build: () => {
+      const d = inDays(28, '18:00');
+      return schema(
+        replyCard({ kind: 'other', maybe: true, party: 6, extras: [{ type: 'text', label: 'Allergies or dietary needs', required: false, placeholder: 'Optional' }] }),
+        { kind: 'other', start: d.start, end: d.at('22:00'), timezone: 'UTC', mode: 'in_person', venue: { name: 'Venue name', address: 'Street, city' } },
+      );
+    },
+  },
+  {
     id: 'inv-blank',
     name: 'Blank invitation',
     tagline: 'Name, reply and party size; add the rest yourself.',
@@ -212,20 +332,30 @@ const BASE_TEMPLATES: InvitationTemplate[] = [
   },
 ];
 
-/** Each template opens with its own page layout, so templates differ in arrangement as well as colour. */
-const TEMPLATE_STARTER: Record<InvitationTemplateId, StarterId> = {
-  'inv-wedding': 'hero',
-  'inv-birthday': 'magazine',
-  'inv-dinner': 'side',
-  'inv-meeting': 'split',
-  'inv-workshop': 'magazine',
-  'inv-blank': 'classic',
+/**
+ * Each template's look: its page layout and, where it differs from the event kind's default, its card
+ * design. Templates differ in arrangement as well as colour.
+ */
+const TEMPLATE_LOOK: Record<InvitationTemplateId, { starter: StarterId; design?: InvitationDesign }> = {
+  'inv-wedding': { starter: 'hero' },
+  'inv-engagement': { starter: 'hero', design: { preset: 'blossom', shape: 'portrait' } },
+  'inv-anniversary': { starter: 'letter', design: { preset: 'midnight' } },
+  'inv-birthday': { starter: 'magazine' },
+  'inv-baby-shower': { starter: 'side', design: { preset: 'sky', shape: 'square' } },
+  'inv-graduation': { starter: 'split', design: { preset: 'laurel' } },
+  'inv-dinner': { starter: 'side' },
+  'inv-housewarming': { starter: 'classic', design: { preset: 'letterpress', shape: 'landscape' } },
+  'inv-holiday': { starter: 'hero', design: { preset: 'deco' } },
+  'inv-meeting': { starter: 'split' },
+  'inv-workshop': { starter: 'magazine' },
+  'inv-blank': { starter: 'classic' },
 };
 
 export const INVITATION_TEMPLATES: InvitationTemplate[] = BASE_TEMPLATES.map((tpl) => ({
   ...tpl,
   build: () => {
     const s = tpl.build();
-    return { ...s, settings: { ...s.settings, page: starterPage(TEMPLATE_STARTER[tpl.id]) } };
+    const look = TEMPLATE_LOOK[tpl.id];
+    return { ...s, settings: { ...s.settings, design: look.design ?? s.settings.design, page: starterPage(look.starter) } };
   },
 }));

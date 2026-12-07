@@ -13,8 +13,8 @@ First Gatherly release, forked from FormCraft.
 - Page layout: column widths sit first in the row panel, with a Swap columns button.
 - Card shape in Card design: fit the words, portrait, square or landscape. Long text grows the card rather than being cut off.
 - Text style: size (small to extra large), bold, italic and underline for heading and text blocks and for the card's title and message.
-- Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and six invitation templates.
-- Card designer with six presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
+- Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and twelve invitation templates.
+- Card designer with nine presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
 - Guest page: invitation card, details card, reply card, add to calendar (.ics, Google, Outlook), local-time hint.
 - RSVP and party-size questions, questions shown only for certain answers, prefill from the guest list, private meeting links revealed after a "coming" reply, replies closed after the reply-by date or when full.
 - Guest list: personal links, paste import, status, send links by email or WhatsApp, new link, CSV export.

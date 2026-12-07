@@ -1,4 +1,10 @@
 import {
+  Baby,
+  Gem,
+  GraduationCap,
+  House,
+  Moon,
+  Wine,
   AlignLeft,
   Briefcase,
   CalendarDays,
@@ -58,6 +64,12 @@ export const FIELD_ICONS: Record<FieldType, LucideIcon> = {
 
 export const TEMPLATE_ICONS: Record<TemplateId, LucideIcon> = {
   'inv-wedding': Heart,
+  'inv-engagement': Gem,
+  'inv-anniversary': Wine,
+  'inv-baby-shower': Baby,
+  'inv-graduation': GraduationCap,
+  'inv-housewarming': House,
+  'inv-holiday': Moon,
   'inv-birthday': Cake,
   'inv-dinner': UtensilsCrossed,
   'inv-meeting': Video,

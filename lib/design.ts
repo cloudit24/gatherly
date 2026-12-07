@@ -26,6 +26,9 @@ export const PRESETS: PresetDef[] = [
   { id: 'confetti', name: 'Confetti', note: 'Sunny yellow and big type, for parties', paper: '#FFD84D', ink: '#1B1B1B', accent: '#B3123A', font: 'display', ornament: 'none', align: 'start' },
   { id: 'memo', name: 'Memo', note: 'Plain and clear, for meetings and calls', paper: '#FFFFFF', ink: '#15171C', accent: '#1F4FC9', font: 'sans', ornament: 'rule', align: 'start' },
   { id: 'deco', name: 'Deco', note: 'Teal and brass, a framed card', paper: '#0F3D3E', ink: '#F6E7C8', accent: '#E2B457', font: 'serif', ornament: 'frame', align: 'center' },
+  { id: 'blossom', name: 'Blossom', note: 'Blush paper and plum ink, a script name', paper: '#F7E4E1', ink: '#46182F', accent: '#A3355A', font: 'script', ornament: 'corners', align: 'center' },
+  { id: 'sky', name: 'Sky', note: 'Pale blue and soft type, for little ones', paper: '#E2EDF6', ink: '#17304A', accent: '#2C6699', font: 'sans', ornament: 'none', align: 'center' },
+  { id: 'laurel', name: 'Laurel', note: 'Deep green and gold, for milestones', paper: '#1E3A2C', ink: '#F3EBD3', accent: '#DDB75C', font: 'serif', ornament: 'frame', align: 'center' },
 ];
 
 export const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p])) as Record<DesignPreset, PresetDef>;
