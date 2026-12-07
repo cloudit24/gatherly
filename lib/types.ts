@@ -182,7 +182,7 @@ export interface EventDetails {
   rsvpBy?: string;
 }
 
-export type DesignPreset = 'letterpress' | 'garden' | 'midnight' | 'confetti' | 'memo' | 'deco' | 'blossom' | 'sky' | 'laurel';
+export type DesignPreset = 'letterpress' | 'garden' | 'midnight' | 'confetti' | 'memo' | 'deco' | 'blossom' | 'sky' | 'laurel' | 'slate' | 'harbour';
 export type DesignFont = 'serif' | 'script' | 'sans' | 'display';
 export type DesignOrnament = 'none' | 'rule' | 'frame' | 'corners';
 /** Card proportions: auto fits the words; the others keep a printed card's shape (a minimum, never cropping). */

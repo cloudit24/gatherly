@@ -352,25 +352,34 @@ function TemplateDialog({ open, onClose, onApply }: { open: boolean; onClose: ()
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-3" role="radiogroup" aria-label={t('Templates')}>
-        {looks.map(({ tpl, schema }) => {
-          const d = resolveDesign(schema.settings.design, schema.event?.kind);
-          const on = picked === tpl.id;
-          return (
-            <button
-              key={tpl.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setPicked(tpl.id)}
-              className={cn('rounded-lg p-2 text-start transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600', on ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
-            >
-              <Thumb page={pageFor(schema)} accent={d.accent} paper={d.paper} />
-              <div className="mt-1.5 text-xs font-semibold text-slate-900">{t(tpl.name)}</div>
-              <div className="text-[11px] leading-snug text-slate-500">{t(tpl.tagline)}</div>
-            </button>
-          );
-        })}
+      <div className="space-y-5 p-6" role="radiogroup" aria-label={t('Templates')}>
+        {[...new Set(looks.map(({ tpl }) => tpl.category))].map((category) => (
+          <section key={category} aria-label={t(category)}>
+            <h3 className="mb-2 text-xs font-semibold text-slate-600">{t(category)}</h3>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {looks
+                .filter(({ tpl }) => tpl.category === category)
+                .map(({ tpl, schema }) => {
+                  const d = resolveDesign(schema.settings.design, schema.event?.kind);
+                  const on = picked === tpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setPicked(tpl.id)}
+                      className={cn('rounded-lg p-2 text-start transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600', on ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
+                    >
+                      <Thumb page={pageFor(schema)} accent={d.accent} paper={d.paper} />
+                      <div className="mt-1.5 text-xs font-semibold text-slate-900">{t(tpl.name)}</div>
+                      <div className="text-[11px] leading-snug text-slate-500">{t(tpl.tagline)}</div>
+                    </button>
+                  );
+                })}
+            </div>
+          </section>
+        ))}
       </div>
     </Modal>
   );
