@@ -17,7 +17,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Eye, Inbox, Languages, LayoutList, Link2, Monitor, MousePointerClick, PenSquare, PlusSquare, Rocket, SlidersHorizontal, Smartphone, Undo2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Eye, Inbox, Languages, LayoutList, LayoutTemplate, Link2, Monitor, MousePointerClick, PenSquare, PlusSquare, Rocket, SlidersHorizontal, Smartphone, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormFrame, FormHeader } from '@/components/form/form-frame';
@@ -31,6 +31,8 @@ import { cloneField, createField, isChoice } from '@/lib/fields';
 import type { EventDetails, EventKind, FieldType, FormBranding, FormDTO, FormField, FormSchema, FormSettings, FormStatus } from '@/lib/types';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
+import { PageDesigner } from './page-designer';
+import { STARTER_FOR_KIND, starterPage } from '@/lib/page-layout';
 import { newEvent, presetForKind } from './invitation-editors';
 import '@/app/invitation.css';
 import { formLanguages } from '@/lib/form-i18n';
@@ -75,7 +77,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
     schema: initial.schema,
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [mode, setMode] = useState<'build' | 'translate' | 'preview'>('build');
+  const [mode, setMode] = useState<'build' | 'page' | 'translate' | 'preview'>('build');
   // Phones show one builder panel at a time (bottom tab bar); large screens show all three side by side.
   const [panel, setPanel] = useState<'add' | 'canvas' | 'settings'>('canvas');
   const isSmall = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
@@ -178,7 +180,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
         fields.push(rsvp);
         fields.push({ ...createField('guests'), showWhen: { fieldId: rsvp.id, values: ['yes', 'maybe'] } });
       }
-      return { ...d, schema: { ...d.schema, fields, event: newEvent(kind), settings: { ...d.schema.settings, design: { preset: presetForKind(kind) } } } };
+      return { ...d, schema: { ...d.schema, fields, event: newEvent(kind), settings: { ...d.schema.settings, design: { preset: presetForKind(kind) }, page: starterPage(STARTER_FOR_KIND[kind]) } } };
     });
 
   const scrollToField = (id: string) =>
@@ -429,6 +431,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
           {(
             [
               ['build', 'Build', PenSquare],
+              ...(draft.schema.event ? ([['page', 'Page layout', LayoutTemplate]] as const) : []),
               ...(multilingual ? ([['translate', 'Translate', Languages]] as const) : []),
               ['preview', 'Preview', Eye],
             ] as const
@@ -461,7 +464,16 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
         </div>
       </header>
 
-      {mode === 'translate' && multilingual ? (
+      {mode === 'page' && draft.schema.event ? (
+        <PageDesigner
+          formId={initial.id}
+          title={draft.title}
+          description={draft.description}
+          schema={draft.schema}
+          locale={formLanguages(draft.schema)[0]}
+          onChange={(page) => update((d) => ({ ...d, schema: { ...d.schema, settings: { ...d.schema.settings, page } } }))}
+        />
+      ) : mode === 'translate' && multilingual ? (
         <div className="bg-grid flex-1 overflow-y-auto">
           <TranslationEditor
             schema={draft.schema}

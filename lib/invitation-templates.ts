@@ -1,6 +1,7 @@
 // Starting points for invitations. Every text here is sample wording the host replaces in the builder.
 import { DEFAULT_SETTINGS, opt } from './fields';
 import { PRESET_FOR_KIND } from './design';
+import { starterPage, type StarterId } from './page-layout';
 import type { EventDetails, EventKind, FormField, FormSchema } from './types';
 import { uid } from './utils';
 
@@ -58,7 +59,7 @@ export interface InvitationTemplate {
   build: () => FormSchema;
 }
 
-export const INVITATION_TEMPLATES: InvitationTemplate[] = [
+const BASE_TEMPLATES: InvitationTemplate[] = [
   {
     id: 'inv-wedding',
     name: 'Wedding',
@@ -210,3 +211,21 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] = [
     },
   },
 ];
+
+/** Each template opens with its own page layout, so templates differ in arrangement as well as colour. */
+const TEMPLATE_STARTER: Record<InvitationTemplateId, StarterId> = {
+  'inv-wedding': 'hero',
+  'inv-birthday': 'magazine',
+  'inv-dinner': 'side',
+  'inv-meeting': 'split',
+  'inv-workshop': 'magazine',
+  'inv-blank': 'classic',
+};
+
+export const INVITATION_TEMPLATES: InvitationTemplate[] = BASE_TEMPLATES.map((tpl) => ({
+  ...tpl,
+  build: () => {
+    const s = tpl.build();
+    return { ...s, settings: { ...s.settings, page: starterPage(TEMPLATE_STARTER[tpl.id]) } };
+  },
+}));

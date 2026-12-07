@@ -15,6 +15,8 @@ First Gatherly release, forked from FormCraft.
 - Guest list: personal links, paste import, status, send links by email or WhatsApp, new link, CSV export.
 - Calendar page and a private calendar feed with live headcounts.
 - Headcount on the dashboard, in insights, in PDF and Excel reports; filter replies by RSVP answer.
+- Page layouts: design the invitation page on a 12-column grid like Bootstrap. Rows of 1 to 4 columns, each with its own width (narrow to edge-to-edge), background (paper, white, accent or a picture) and spacing; blocks for the card, details (all or some of them), reply form, headings, text, pictures, buttons, dividers and space. Six starter layouts (Classic, Side by side, Hero banner, Split screen, Magazine, Letter) in a new Page layout tab with a phone preview.
+- Each invitation template starts from its own layout, so templates differ in arrangement and not only in colour.
 - Gatherly's own mark, a sealed envelope, in the favicon, header, loader and "Powered by" credit (replaces FormCraft's colour bars).
 
 ### Changed

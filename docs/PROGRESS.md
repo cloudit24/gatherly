@@ -8,6 +8,7 @@
 - Guest list page and API, sending links by email or WhatsApp.
 - Calendar page and private feed.
 - Dashboard cards, insights, reports.
+- Page layouts (branch `feat/page-layouts`): grid model and sanitizer (`lib/page-layout.ts`), shared renderer (`components/invitation/page-renderer.tsx`), Page layout tab (`components/builder/page-designer.tsx`), a starter per template.
 
 ## Open
 - Arabic and Tamil translations for the new strings (English shows until then).
