@@ -120,7 +120,7 @@ async function InvitationPage({ form, searchParams }: { form: FormDTO; searchPar
     <main className="inv-page" style={designVars(form.schema.settings.design, event)} data-opening={look.opening === 'none' ? undefined : look.opening} dir={dirOf(lang)} lang={lang}>
       {/* Without scripts the envelope can't open, so it never shows. */}
       <noscript>
-        <style>{'.inv-envelope,.inv-fx{display:none}'}</style>
+        <style>{'.inv-envelope,.inv-cover,.inv-fx{display:none}'}</style>
       </noscript>
       <InvitationMotion opening={look.opening} effect={look.effect} title={form.title} />
       {preview && form.status !== 'ACTIVE' && (

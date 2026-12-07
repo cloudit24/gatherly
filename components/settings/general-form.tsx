@@ -9,7 +9,7 @@ import { useT } from '@/components/i18n';
 import { useToast } from '@/components/toast';
 import { Button, Switch } from '@/components/ui';
 import type { AppSettings } from '@/lib/settings';
-import { POWERED_BY_NAME } from '@/lib/brand';
+import { POWERED_BY_COMPANY, POWERED_BY_NAME } from '@/lib/brand';
 import { LOCALE_CODES, LOCALES } from '@/lib/i18n';
 import { ACCENTS, ACCENT_KEYS, accentCss, type AccentKey } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -144,7 +144,7 @@ export function GeneralSettingsForm({ initial }: { initial: AppSettings }) {
               <input className="input" value={s.footerUrl ?? ''} onChange={(e) => set('footerUrl', e.target.value)} placeholder="https://your-company.com" dir="ltr" />
             </Field>
           </div>
-          <p className="text-xs text-slate-500">{t('“Powered by {name}” is always shown next to your branding.', { name: POWERED_BY_NAME })}</p>
+          <p className="text-xs text-slate-500">{t('“{name} Powered by {company}” is always shown next to your branding.', { name: POWERED_BY_NAME, company: POWERED_BY_COMPANY })}</p>
         </div>
       </SettingsCard>
     </div>

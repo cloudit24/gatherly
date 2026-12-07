@@ -29,7 +29,7 @@
   --color-ink: var(--inv-ink, var(--inv-default-ink));
   --color-accent: var(--inv-accent, var(--inv-default-accent));
   --color-on-accent: var(--inv-on-accent, var(--inv-default-on-accent));
-  --color-table: color-mix(in oklab, var(--color-paper) 82%, var(--color-ink) 18%);
+  --color-table: var(--inv-table, color-mix(in oklab, var(--color-paper) 82%, var(--color-ink) 18%));
   --color-sheet: var(--inv-sheet);
   --color-sheet-ink: var(--inv-sheet-ink);
   --color-sheet-muted: var(--inv-sheet-muted);
@@ -59,7 +59,13 @@ body:has(.inv-page) {
 
 .inv-page {
   min-height: 100vh;
-  background: var(--color-table);
+  /* The host's photo (if any) sits under a wash of the page tint; --inv-table-dim sets how strong. */
+  background-color: var(--color-table);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-table) var(--inv-table-dim, 0%), transparent), color-mix(in oklab, var(--color-table) var(--inv-table-dim, 0%), transparent)),
+    var(--inv-table-image, none);
+  background-size: cover;
+  background-position: center;
   color: var(--color-sheet-ink);
   font-family: var(--font-body);
   font-size: 17px;
@@ -76,6 +82,7 @@ body:has(.inv-page) {
 .inv-page--inline {
   min-height: 0;
   background: none;
+  background-image: none;
   padding: var(--space-4) 0 var(--space-8);
 }
 
@@ -814,6 +821,137 @@ body:has(.inv-page) {
   }
 }
 
+/* Curtains and doors: two panels over the page with the title on a paper plaque; they part on open. */
+.inv-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-8);
+  padding: var(--space-6);
+  overflow: hidden;
+  perspective: 1400px;
+}
+.inv-cover[data-contained] {
+  position: absolute;
+}
+.inv-cover[data-phase='opening'] {
+  animation: inv-fade-out 400ms ease 1100ms both;
+}
+.inv-cover__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  transition: transform 1000ms cubic-bezier(0.6, 0, 0.2, 1) 150ms;
+}
+.inv-cover__panel[data-side='start'] {
+  left: 0;
+  transform-origin: left center;
+}
+.inv-cover__panel[data-side='end'] {
+  right: 0;
+  transform-origin: right center;
+}
+/* Curtains: the accent in soft folds. */
+.inv-cover[data-kind='curtains'] .inv-cover__panel {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-accent) 0 28px,
+    color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)) 28px 44px,
+    var(--color-accent) 44px 56px
+  );
+}
+.inv-cover[data-kind='curtains'][data-phase='opening'] .inv-cover__panel[data-side='start'] {
+  transform: translateX(-102%);
+}
+.inv-cover[data-kind='curtains'][data-phase='opening'] .inv-cover__panel[data-side='end'] {
+  transform: translateX(102%);
+}
+/* Doors: two framed panels in the card's paper that swing open from their outer edges. */
+.inv-cover[data-kind='doors'] .inv-cover__panel {
+  background: color-mix(in oklab, var(--color-paper) 88%, var(--color-ink));
+  box-shadow:
+    inset 0 0 0 14px color-mix(in oklab, var(--color-paper) 80%, var(--color-ink)),
+    inset 0 0 0 16px color-mix(in oklab, var(--color-paper) 60%, var(--color-ink));
+}
+.inv-cover[data-kind='doors'][data-phase='opening'] .inv-cover__panel[data-side='start'] {
+  transform: rotateY(-100deg);
+}
+.inv-cover[data-kind='doors'][data-phase='opening'] .inv-cover__panel[data-side='end'] {
+  transform: rotateY(100deg);
+}
+.inv-cover__plaque {
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 24rem);
+  padding: var(--space-6) var(--space-8);
+  border-radius: 4px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-2);
+  text-align: center;
+  font-family: var(--font-card);
+  font-size: clamp(1.25rem, 1rem + 2cqi, 2rem);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  min-width: 0;
+  transition: opacity 250ms ease;
+}
+.inv-cover .inv-envelope__open {
+  position: relative;
+  z-index: 1;
+}
+.inv-cover[data-phase='opening'] :is(.inv-cover__plaque, .inv-envelope__open) {
+  opacity: 0;
+}
+
+/* Unfold, flip and pop in: the card itself moves (pure CSS, so it also runs without scripts and ends
+   on the card's own resting tilt); the rest of the page rises in after it. */
+.inv-page[data-opening='unfold'] .inv-card {
+  transform-origin: top center;
+  animation: inv-unfold 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms backwards;
+}
+.inv-page[data-opening='flip'] .inv-card {
+  backface-visibility: hidden;
+  animation: inv-flip-in 1000ms cubic-bezier(0.3, 0.6, 0.2, 1) 100ms backwards;
+}
+.inv-page[data-opening='pop'] .inv-card {
+  animation: inv-pop 650ms cubic-bezier(0.2, 1.3, 0.35, 1) 100ms backwards;
+}
+.inv-page:is([data-opening='unfold'], [data-opening='flip'], [data-opening='pop']) .inv-row:not(:has(.inv-card)) {
+  animation: inv-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 700ms both;
+}
+/* The editing canvas shows the card alone, so the gentle reveal moves the card there. */
+.inv-page--inline[data-opening='reveal'] .inv-card {
+  animation: inv-rise-from 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes inv-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(-85deg);
+  }
+}
+@keyframes inv-flip-in {
+  from {
+    transform: perspective(1200px) rotateY(180deg);
+  }
+}
+@keyframes inv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+@keyframes inv-rise-from {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 /* Effects: small pieces over the page that never take a click; colours come from the card. */
 .inv-fx {
   position: fixed;
@@ -1039,10 +1177,11 @@ body:has(.inv-page) {
   }
   /* No opening or effects: the page shows at once. */
   .inv-envelope,
+  .inv-cover,
   .inv-fx {
     display: none;
   }
-  .inv-page[data-opening] .inv-row {
+  .inv-page[data-opening] :is(.inv-row, .inv-card) {
     animation: none;
   }
 }

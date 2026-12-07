@@ -1,6 +1,6 @@
 import { textStyleAttrs } from '@/lib/text-style';
 import type { CSSProperties } from 'react';
-import { onColor, readableOn, resolveDesign, SHEET_COLOR } from '@/lib/design';
+import { DIM_AMOUNT, onColor, readableOn, resolveDesign, SHEET_COLOR, type ResolvedDesign } from '@/lib/design';
 import { accentVarsFromHex } from '@/lib/theme';
 import { eventDateText, eventTimeText } from '@/lib/event-format';
 import type { EventDetails, InvitationDesign } from '@/lib/types';
@@ -21,7 +21,19 @@ export function designVars(design: InvitationDesign | undefined, event?: EventDe
     '--inv-accent': d.accent,
     '--inv-on-accent': onColor(d.accent),
     '--inv-font': FONT_VAR[d.font],
+    ...backgroundVars(d),
   } as CSSProperties;
+}
+
+/** The host's own page background: a colour, or a photo washed toward the page tint by the dim setting. */
+function backgroundVars(d: ResolvedDesign): Record<string, string> {
+  if (d.background === 'colour' && d.backgroundColour) return { '--inv-table': d.backgroundColour };
+  if (d.background === 'photo' && d.backgroundUrl) {
+    // The URL is already vetted to /api/uploads/…; quotes, backslashes and line breaks are dropped anyway.
+    const url = d.backgroundUrl.replace(/["\\\n\r]/g, '');
+    return { '--inv-table-image': `url("${url}")`, '--inv-table-dim': `${DIM_AMOUNT[d.backgroundDim] * 100}%` };
+  }
+  return {};
 }
 
 /**

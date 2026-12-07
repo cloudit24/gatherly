@@ -4,7 +4,7 @@
  * and accent on paper (checked in tests/design.test.ts), and custom picks are checked in the designer.
  */
 import { sanitizeTextStyle } from './text-style.ts';
-import type { CardShape, InvitationEffect, InvitationOpening, DesignFont, DesignOrnament, DesignPreset, EventKind, FormSchema, InvitationDesign } from './types';
+import type { BackgroundDim, PageBackground, CardShape, InvitationEffect, InvitationOpening, DesignFont, DesignOrnament, DesignPreset, EventKind, FormSchema, InvitationDesign } from './types';
 
 export interface PresetDef {
   id: DesignPreset;
@@ -38,7 +38,13 @@ export const DESIGN_FONTS: DesignFont[] = ['serif', 'script', 'sans', 'display']
 export const FONT_NAMES: Record<DesignFont, string> = { serif: 'Young Serif', script: 'Pinyon Script', sans: 'Hanken Grotesk', display: 'Bricolage Grotesque' };
 export const ORNAMENTS: DesignOrnament[] = ['none', 'rule', 'frame', 'corners'];
 export const CARD_SHAPES: CardShape[] = ['auto', 'portrait', 'square', 'landscape'];
-export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope'];
+export const BACKGROUNDS: PageBackground[] = ['card', 'colour', 'photo'];
+export const BACKGROUND_DIMS: BackgroundDim[] = ['none', 'light', 'strong'];
+/** How far a background photo is washed toward the page tint, 0 to 1. */
+export const DIM_AMOUNT: Record<BackgroundDim, number> = { none: 0, light: 0.35, strong: 0.65 };
+export const OPENINGS: InvitationOpening[] = ['none', 'reveal', 'envelope', 'curtains', 'doors', 'unfold', 'flip', 'pop'];
+/** Openings that cover the page until the guest opens them (the rest move the card in with CSS). */
+export const COVER_OPENINGS: InvitationOpening[] = ['envelope', 'curtains', 'doors'];
 export const EFFECTS: InvitationEffect[] = ['none', 'glitter', 'confetti', 'balloons', 'fireworks', 'flowers', 'leaves', 'lasers', 'shimmer', 'dots', 'lines'];
 /** Quiet effects for business invitations; the rest are for celebrations. */
 export const PROFESSIONAL_EFFECTS: InvitationEffect[] = ['shimmer', 'dots', 'lines'];
@@ -57,7 +63,10 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const isPreset = (v: unknown): v is DesignPreset => typeof v === 'string' && v in PRESET_MAP;
 
 /** A design with every value filled in from its preset. */
-export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind = 'other'): Required<Omit<InvitationDesign, 'imageUrl' | 'eyebrow' | 'titleStyle' | 'messageStyle'>> & Pick<InvitationDesign, 'imageUrl' | 'eyebrow' | 'titleStyle' | 'messageStyle'> {
+type OptionalLook = 'imageUrl' | 'eyebrow' | 'titleStyle' | 'messageStyle' | 'backgroundColour' | 'backgroundUrl';
+export type ResolvedDesign = Required<Omit<InvitationDesign, OptionalLook>> & Pick<InvitationDesign, OptionalLook>;
+
+export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind = 'other'): ResolvedDesign {
   const p = PRESET_MAP[isPreset(d?.preset) ? d!.preset : PRESET_FOR_KIND[kind]];
   return {
     preset: p.id,
@@ -74,12 +83,16 @@ export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind =
     eyebrow: d?.eyebrow,
     titleStyle: d?.titleStyle,
     messageStyle: d?.messageStyle,
+    background: d?.background && BACKGROUNDS.includes(d.background) ? d.background : 'card',
+    backgroundColour: d?.backgroundColour && HEX_RE.test(d.backgroundColour) ? d.backgroundColour : undefined,
+    backgroundUrl: d?.backgroundUrl,
+    backgroundDim: d?.backgroundDim && BACKGROUND_DIMS.includes(d.backgroundDim) ? d.backgroundDim : 'light',
   };
 }
 
 /**
  * Gives an existing invitation another template's look: its card design and page layout. The words,
- * questions, event, guests and replies stay, and so do the host's photo and opening line.
+ * questions, event, guests and replies stay, and so do the host's photo, opening line and background.
  */
 export function withTemplateLook(target: FormSchema, template: FormSchema): FormSchema {
   const mine = target.settings.design;
@@ -88,10 +101,16 @@ export function withTemplateLook(target: FormSchema, template: FormSchema): Form
     ...target,
     settings: {
       ...target.settings,
-      design: look ? { ...look, imageUrl: mine?.imageUrl, eyebrow: mine?.eyebrow } : mine,
+      design: look ? { ...look, ...hostBackground(mine), imageUrl: mine?.imageUrl, eyebrow: mine?.eyebrow } : mine,
       page: template.settings.page ?? target.settings.page,
     },
   };
+}
+
+/** The host's own page background, carried across preset and template changes. */
+export function hostBackground(d: InvitationDesign | undefined): Partial<InvitationDesign> {
+  const all: Partial<InvitationDesign> = { background: d?.background, backgroundColour: d?.backgroundColour, backgroundUrl: d?.backgroundUrl, backgroundDim: d?.backgroundDim };
+  return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined));
 }
 
 /** Cleans a design from the builder; `safeImage` vets the photo URL (lib/uploads safeImageUrl). */
@@ -115,6 +134,10 @@ export function sanitizeDesign(v: unknown, safeImage: (u: unknown) => string): I
     eyebrow: typeof o.eyebrow === 'string' ? o.eyebrow.trim().slice(0, 120) || undefined : undefined,
     titleStyle: sanitizeTextStyle(o.titleStyle),
     messageStyle: sanitizeTextStyle(o.messageStyle),
+    background: BACKGROUNDS.includes(o.background as PageBackground) && o.background !== 'card' ? (o.background as PageBackground) : undefined,
+    backgroundColour: hex(o.backgroundColour),
+    backgroundUrl: safeImage(o.backgroundUrl) || undefined,
+    backgroundDim: BACKGROUND_DIMS.includes(o.backgroundDim as BackgroundDim) && o.backgroundDim !== 'light' ? (o.backgroundDim as BackgroundDim) : undefined,
   };
 }
 

@@ -1,13 +1,13 @@
 'use client';
 
-import { Ban, Cake, CalendarHeart, CircleDot, Flower2, Leaf, MapPin, Minus, Palette, PartyPopper, Play, Plus, Rocket, Sparkles, Sun, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
+import { Ban, BookOpen, Cake, DoorOpen, FlipHorizontal2, Mail, Maximize2, MoveUp, Theater, CalendarHeart, CircleDot, Flower2, Leaf, MapPin, Minus, Palette, PartyPopper, Play, Plus, Rocket, Sparkles, Sun, Trash2, Video, Zap, type LucideIcon } from 'lucide-react';
 import { REPLAY_EVENT } from '@/components/invitation/motion';
 import { useMemo } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { EVENT_KINDS, isTimeZone, venueMapLink } from '@/lib/calendar';
-import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
+import { BACKGROUNDS, BACKGROUND_DIMS, hostBackground, CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
 import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign, InvitationEffect } from '@/lib/types';
@@ -18,7 +18,20 @@ import { TextStyleControls } from './text-style-controls';
 const KIND_LABELS: Record<EventKind, string> = { wedding: 'Wedding', party: 'Party', birthday: 'Birthday', meeting: 'Meeting', conference: 'Conference', other: 'Other' };
 const ORNAMENT_LABELS = { none: 'None', rule: 'Rule', frame: 'Frame', corners: 'Corners' } as const;
 const SHAPE_LABELS = { auto: 'Fit', portrait: 'Portrait', square: 'Square', landscape: 'Landscape' } as const;
-const OPENING_LABELS = { none: 'None', reveal: 'Gentle reveal', envelope: 'Envelope' } as const;
+/** Plays the opening and effect on the card you are editing (components/invitation/motion.tsx). */
+const playIt = () => window.dispatchEvent(new CustomEvent(REPLAY_EVENT));
+const BACKGROUND_LABELS = { card: 'From the card', colour: 'Colour', photo: 'Photo' } as const;
+const DIM_LABELS = { none: 'None', light: 'Light', strong: 'Strong' } as const;
+const OPENING_META: Record<(typeof OPENINGS)[number], { label: string; Icon: LucideIcon }> = {
+  none: { label: 'None', Icon: Ban },
+  reveal: { label: 'Gentle reveal', Icon: MoveUp },
+  envelope: { label: 'Envelope', Icon: Mail },
+  curtains: { label: 'Curtains', Icon: Theater },
+  doors: { label: 'Doors', Icon: DoorOpen },
+  unfold: { label: 'Unfold', Icon: BookOpen },
+  flip: { label: 'Flip', Icon: FlipHorizontal2 },
+  pop: { label: 'Pop in', Icon: Maximize2 },
+};
 const EFFECT_META: Record<(typeof EFFECTS)[number], { label: string; Icon: LucideIcon }> = {
   none: { label: 'No effect', Icon: Ban },
   glitter: { label: 'Glitter', Icon: Sparkles },
@@ -218,7 +231,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
   const d = resolveDesign(design, event.kind);
   const set = (patch: Partial<InvitationDesign>) => onChange({ ...(design ?? { preset: d.preset }), ...patch });
   // Switching preset swaps colours and type but keeps what the host chose on purpose.
-  const hostChoices: Partial<InvitationDesign> = { imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape, opening: design?.opening, effect: design?.effect };
+  const hostChoices: Partial<InvitationDesign> = { ...hostBackground(design), imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape, opening: design?.opening, effect: design?.effect };
   const inkOk = contrastRatio(d.ink, d.paper) >= 4.5;
   const accentOk = contrastRatio(d.accent, d.paper) >= 3;
 
@@ -293,8 +306,25 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
         ]}
       />
       <fieldset className="space-y-3 border-t border-slate-200 pt-4">
+        <legend className="sr-only">{t('Page background')}</legend>
+        <PillRow label={t('Page background')} value={d.background} onChange={(background) => set({ background })} options={BACKGROUNDS.map((b) => ({ value: b, label: t(BACKGROUND_LABELS[b]) }))} />
+        {d.background === 'colour' && (
+          <label className="block">
+            <span className="label">{t('Background colour')}</span>
+            <input type="color" className="h-10 w-full cursor-pointer rounded-md border border-slate-200 bg-white p-1" value={(d.backgroundColour ?? d.paper).toLowerCase()} onChange={(e) => set({ backgroundColour: e.target.value.toUpperCase() })} />
+          </label>
+        )}
+        {d.background === 'photo' && (
+          <>
+            <ImageUpload label={t('Background photo')} variant="cover" value={design?.backgroundUrl} onChange={(backgroundUrl) => set({ backgroundUrl })} />
+            <PillRow label={t('Soften the photo')} value={d.backgroundDim} onChange={(backgroundDim) => set({ backgroundDim })} options={BACKGROUND_DIMS.map((b) => ({ value: b, label: t(DIM_LABELS[b]) }))} />
+          </>
+        )}
+      </fieldset>
+
+      <fieldset className="space-y-3 border-t border-slate-200 pt-4">
         <legend className="sr-only">{t('Opening')}</legend>
-        <PillRow label={t('When a guest opens it')} value={d.opening} onChange={(opening) => set({ opening })} options={OPENINGS.map((o) => ({ value: o, label: t(OPENING_LABELS[o]) }))} />
+        <IconChoices label={t('When a guest opens it')} id="opening-label" items={OPENINGS.map((o) => ({ value: o, ...OPENING_META[o] }))} value={d.opening} onPick={(opening) => { set({ opening }); playIt(); }} />
         <div>
           <div className="mb-1.5 text-xs text-slate-500" id="fx-label">
             {t('Effect')}
@@ -308,20 +338,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
                     const { label, Icon } = EFFECT_META[fx];
                     const on = d.effect === fx;
                     return (
-                      <button
-                        key={fx}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => set({ effect: fx })}
-                        className={cn(
-                          'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium ring-1 ring-inset transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900',
-                          on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900 hover:ring-slate-400',
-                        )}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden />
-                        {t(label)}
-                      </button>
+                      <IconChoiceButton key={fx} label={t(label)} Icon={Icon} on={on} onPick={() => { set({ effect: fx }); playIt(); }} />
                     );
                   })}
                 </div>
@@ -331,16 +348,16 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
         </div>
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent(REPLAY_EVENT))}
+          onClick={playIt}
           disabled={d.opening === 'none' && d.effect === 'none'}
           className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:ring-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
         >
-          <Play className="h-3.5 w-3.5" aria-hidden /> {t('Play it in Preview')}
+          <Play className="h-3.5 w-3.5" aria-hidden /> {t('Play it again')}
         </button>
-        <p className="text-[11px] text-slate-500">{t('Guests who turn motion off in their device settings see the page straight away.')}</p>
+        <p className="text-[11px] text-slate-500">{t('Clicking an opening or effect plays it on the card. Guests (and you) with motion turned off in device settings see the page straight away.')}</p>
       </fieldset>
 
-      <button type="button" onClick={() => onChange({ preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, shape: design?.shape, opening: design?.opening, effect: design?.effect })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
+      <button type="button" onClick={() => onChange({ ...hostBackground(design), preset: d.preset, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, shape: design?.shape, opening: design?.opening, effect: design?.effect })} className="text-xs font-medium text-slate-600 underline-offset-2 hover:underline">
         {t('Reset colours and type to the preset')}
       </button>
     </div>
@@ -460,5 +477,41 @@ export function PrefillSetting({ field, onChange }: { field: FormField; onChange
         <option value="phone">{t('Guest’s phone')}</option>
       </select>
     </Section>
+  );
+}
+
+/** One choice in an icon grid (openings, effects): a radio with an icon over a short label. */
+function IconChoiceButton({ label, Icon, on, onPick }: { label: string; Icon: LucideIcon; on: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onPick}
+      className={cn(
+        'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium ring-1 ring-inset transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900',
+        on ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:text-slate-900 hover:ring-slate-400',
+      )}
+    >
+      <Icon className="h-4 w-4" aria-hidden />
+      {label}
+    </button>
+  );
+}
+
+/** A labelled grid of icon choices. */
+function IconChoices<T extends string>({ label, id, items, value, onPick }: { label: string; id: string; items: { value: T; label: string; Icon: LucideIcon }[]; value: T; onPick: (v: T) => void }) {
+  const t = useT();
+  return (
+    <div>
+      <div className="mb-1.5 text-xs text-slate-500" id={id}>
+        {label}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-labelledby={id}>
+        {items.map((it) => (
+          <IconChoiceButton key={it.value} label={t(it.label)} Icon={it.Icon} on={value === it.value} onPick={() => onPick(it.value)} />
+        ))}
+      </div>
+    </div>
   );
 }

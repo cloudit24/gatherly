@@ -67,3 +67,34 @@ test('opening and effect are kept when known and default to none', () => {
   assert.equal(r.opening, 'none');
   assert.equal(r.effect, 'none');
 });
+
+test('page background: colour and photo are kept, bad values dropped, card tint by default', () => {
+  const safe = (u: unknown) => (typeof u === 'string' && u.startsWith('/api/uploads/') ? u : '');
+  const d = sanitizeDesign({ preset: PRESETS[0].id, background: 'photo', backgroundUrl: '/api/uploads/a.jpg', backgroundDim: 'strong', backgroundColour: '#12ab34' }, safe)!;
+  assert.equal(d.background, 'photo');
+  assert.equal(d.backgroundUrl, '/api/uploads/a.jpg');
+  assert.equal(d.backgroundDim, 'strong');
+  assert.equal(d.backgroundColour, '#12AB34');
+  const bad = sanitizeDesign({ preset: PRESETS[0].id, background: 'video', backgroundUrl: 'https://evil.test/x.jpg', backgroundDim: 'max', backgroundColour: 'red' }, safe)!;
+  assert.equal(bad.background, undefined);
+  assert.equal(bad.backgroundUrl, undefined);
+  assert.equal(bad.backgroundDim, undefined);
+  assert.equal(bad.backgroundColour, undefined);
+  const r = resolveDesign({ preset: PRESETS[0].id });
+  assert.equal(r.background, 'card');
+  assert.equal(r.backgroundDim, 'light');
+});
+
+test('changing template keeps the host background', () => {
+  const target = { fields: [], settings: { design: { preset: PRESETS[0].id, background: 'colour', backgroundColour: '#112233' } } } as never;
+  const template = { fields: [], settings: { design: { preset: PRESETS[1].id } } } as never;
+  const out = withTemplateLook(target, template) as unknown as { settings: { design: Record<string, unknown> } };
+  assert.equal(out.settings.design.preset, PRESETS[1].id);
+  assert.equal(out.settings.design.background, 'colour');
+  assert.equal(out.settings.design.backgroundColour, '#112233');
+});
+
+test('the new openings are kept; unknown ones fall back to none', () => {
+  for (const opening of ['curtains', 'doors', 'unfold', 'flip', 'pop']) assert.equal(sanitizeDesign({ preset: PRESETS[0].id, opening }, () => '')!.opening, opening);
+  assert.equal(resolveDesign({ preset: PRESETS[0].id, opening: 'spin' as never }).opening, 'none');
+});

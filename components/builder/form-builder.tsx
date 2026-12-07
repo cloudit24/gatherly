@@ -81,13 +81,11 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<'build' | 'page' | 'translate' | 'preview'>('build');
-  // Card design's Play button: show the preview and replay the opening there.
+  // Card design's effect and opening buttons (and Play): replay the opening where you are, the
+  // editing canvas or the preview, without switching screens.
   const [replay, setReplay] = useState(0);
   useEffect(() => {
-    const play = () => {
-      setMode('preview');
-      setReplay((n) => n + 1);
-    };
+    const play = () => setReplay((n) => n + 1);
     window.addEventListener(REPLAY_EVENT, play);
     return () => window.removeEventListener(REPLAY_EVENT, play);
   }, []);
@@ -95,6 +93,7 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
   const [panel, setPanel] = useState<'add' | 'canvas' | 'settings'>('canvas');
   const isSmall = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const motionLook = resolveDesign(draft.schema.settings.design, draft.schema.event?.kind);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -502,8 +501,8 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
       ) : mode === 'preview' && draft.schema.event ? (
         // Invitations: exactly the guest page (card, details card, reply card), nothing is saved.
         <div className="relative flex-1 overflow-y-auto">
-          <div key={replay} className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).opening}>
-            <InvitationMotion contained opening={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).opening} effect={resolveDesign(draft.schema.settings.design, draft.schema.event.kind).effect} title={draft.title} />
+          <div key={replay} className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={motionLook.opening}>
+            <InvitationMotion contained opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
             <InvitationPageRenderer
                 description={draft.description}
                 design={draft.schema.settings.design}
@@ -584,8 +583,12 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                 </div>
                 {draft.schema.event && (
                   // The card as guests see it; its words and look are edited in the settings panel.
-                  <div className="inv-page inv-page--inline" style={designVars(draft.schema.settings.design, draft.schema.event)}>
-                    <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
+                  <div className="inv-page inv-page--inline relative overflow-hidden" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={replay ? motionLook.opening : undefined}>
+                    {/* Keyed so a CSS opening restarts each time the host clicks one in Card design. */}
+                    <div key={replay}>
+                      <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
+                    </div>
+                    <InvitationMotion contained trigger={replay} opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
                   </div>
                 )}
                 <FormFrame branding={branding} category={draft.category} layout={layout}>
