@@ -5,6 +5,7 @@
  * invitations look exactly as before. Hosts never write HTML: text is plain, links and pictures are
  * vetted, colours come from the card design.
  */
+import { sanitizeTextStyle, TEXT_SIZES, type TextSize, type TextStyle } from './text-style.ts';
 import type { EventKind, FormSchema } from './types';
 
 export type RowWidth = 'narrow' | 'standard' | 'wide' | 'full';
@@ -21,8 +22,8 @@ export type Block =
   | (BlockBase & { type: 'card' })
   | (BlockBase & { type: 'details'; parts?: DetailPart[] })
   | (BlockBase & { type: 'reply' })
-  | (BlockBase & { type: 'heading'; text: string; size: Size; align: TextAlign })
-  | (BlockBase & { type: 'text'; text: string; size: Size; align: TextAlign })
+  | (BlockBase & Omit<TextStyle, 'size'> & { type: 'heading'; text: string; size: TextSize; align: TextAlign })
+  | (BlockBase & Omit<TextStyle, 'size'> & { type: 'text'; text: string; size: TextSize; align: TextAlign })
   | (BlockBase & { type: 'image'; url: string; alt: string; shape: 'wide' | 'square' | 'tall' | 'natural' })
   | (BlockBase & { type: 'button'; label: string; url: string; style: 'primary' | 'outline'; align: TextAlign })
   | (BlockBase & { type: 'divider' })
@@ -232,7 +233,7 @@ export function sanitizePage(v: unknown, safeImage: (u: unknown) => string): Pag
       }
       case 'heading':
       case 'text':
-        return { id: bid, type: o.type, text: str(o.text, o.type === 'heading' ? LIMITS.heading : LIMITS.text), size: pick(o.size, SIZES, 'm'), align: pick(o.align, ['start', 'center'] as const, 'start') };
+        return { id: bid, type: o.type, text: str(o.text, o.type === 'heading' ? LIMITS.heading : LIMITS.text), ...sanitizeTextStyle(o), size: pick(o.size, TEXT_SIZES, 'm'), align: pick(o.align, ['start', 'center'] as const, 'start') };
       case 'image':
         return { id: bid, type: 'image', url: safeImage(o.url), alt: str(o.alt, LIMITS.alt), shape: pick(o.shape, ['wide', 'square', 'tall', 'natural'] as const, 'wide') };
       case 'button':

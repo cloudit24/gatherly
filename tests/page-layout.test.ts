@@ -94,3 +94,30 @@ test('sanitizePage rejects anything that is not a page', () => {
   assert.equal(sanitizePage(null, vet), undefined);
   assert.equal(sanitizePage({ rows: 'x' }, vet), undefined);
 });
+
+test('headings and text keep size and emphasis; anything else is dropped', () => {
+  const page = sanitizePage(
+    {
+      rows: [
+        {
+          id: 'r1',
+          columns: [
+            {
+              id: 'c1',
+              span: 12,
+              blocks: [
+                { id: 'h', type: 'heading', text: 'Hi', size: 'xl', bold: true, italic: 'yes', underline: true, align: 'center' },
+                { id: 'x', type: 'text', text: 'Body', size: 'huge', italic: true },
+                { id: 'q', type: 'reply' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    vet,
+  )!;
+  const [h, x] = allBlocks(page);
+  assert.deepEqual(h, { id: 'h', type: 'heading', text: 'Hi', size: 'xl', bold: true, underline: true, align: 'center' });
+  assert.deepEqual(x, { id: 'x', type: 'text', text: 'Body', size: 'm', italic: true, align: 'start' });
+});

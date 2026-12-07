@@ -26,3 +26,9 @@ test('readableOn darkens a light accent until it reads on the reply card', async
   const { readableOn, SHEET_COLOR } = await import('../lib/design.ts');
   for (const p of PRESETS) assert.ok(contrastRatio(readableOn(p.accent, SHEET_COLOR), SHEET_COLOR) >= 4.5, p.id);
 });
+
+test('card title and message styles are cleaned', () => {
+  const d = sanitizeDesign({ preset: PRESETS[0].id, titleStyle: { size: 'xl', bold: true, color: 'red' }, messageStyle: { size: 'giant', italic: 1 } }, () => '')!;
+  assert.deepEqual(d.titleStyle, { size: 'xl', bold: true });
+  assert.equal(d.messageStyle, undefined);
+});

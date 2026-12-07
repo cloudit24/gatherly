@@ -1,3 +1,4 @@
+import { textStyleAttrs } from '@/lib/text-style';
 import type { CSSProperties } from 'react';
 import { onColor, readableOn, resolveDesign, SHEET_COLOR } from '@/lib/design';
 import { accentVarsFromHex } from '@/lib/theme';
@@ -63,11 +64,11 @@ export function InvitationCard({
         </div>
       )}
       {d.eyebrow && <p className="inv-card__lead">{d.eyebrow}</p>}
-      <h1 className="inv-card__title" style={compact ? { fontSize: d.font === 'script' ? 40 : 30 } : undefined}>
+      <h1 className="inv-card__title" {...textStyleAttrs(d.titleStyle)} style={compact ? { fontSize: d.font === 'script' ? 40 : 30 } : undefined}>
         {title}
       </h1>
       {d.ornament === 'rule' && <span className="inv-card__rule" aria-hidden />}
-      {description && !compact && <p className="inv-card__desc">{description}</p>}
+      {description && !compact && <p className="inv-card__desc" {...textStyleAttrs(d.messageStyle)}>{description}</p>}
       {date && (
         <p className="inv-card__when" style={compact ? { fontSize: 16, marginTop: 12 } : undefined}>
           {date}

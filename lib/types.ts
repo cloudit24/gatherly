@@ -1,4 +1,5 @@
 import type { PageLayout } from './page-layout';
+import type { TextStyle } from './text-style';
 
 export type FieldType =
   | 'text'
@@ -198,6 +199,9 @@ export interface InvitationDesign {
   imageUrl?: string;
   /** Small line above the title, e.g. "Together with their families". */
   eyebrow?: string;
+  /** Size and emphasis of the card's title and of its message. */
+  titleStyle?: TextStyle;
+  messageStyle?: TextStyle;
 }
 
 export type AlertChannel = 'email' | 'whatsapp' | 'telegram';

@@ -220,6 +220,26 @@ body:has(.inv-page) {
   font-size: 21px;
   line-height: 1.5;
 }
+.inv-heading[data-size='xl'] {
+  font-size: clamp(3rem, 1.8rem + 4.6cqi, 5.25rem);
+  line-height: 1.05;
+}
+.inv-text[data-size='xl'] {
+  font-size: 25px;
+  line-height: 1.45;
+}
+/* Host-chosen emphasis for a whole heading, text block, card title or message. */
+:is(.inv-heading, .inv-text, .inv-card__title, .inv-card__desc)[data-bold] {
+  font-weight: 700;
+}
+:is(.inv-heading, .inv-text, .inv-card__title, .inv-card__desc)[data-italic] {
+  font-style: italic;
+}
+:is(.inv-heading, .inv-text, .inv-card__title, .inv-card__desc)[data-underline] {
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+}
 .inv-heading[data-align='center'],
 .inv-text[data-align='center'] {
   text-align: center;
@@ -344,20 +364,23 @@ body:has(.inv-page) {
 .inv-card__title {
   font-family: var(--font-card);
   font-weight: 400;
-  font-size: clamp(2.5rem, 1.6rem + 4cqi, 4.25rem);
+  --title-size: clamp(2.5rem, 1.6rem + 4cqi, 4.25rem);
+  font-size: var(--title-size);
   line-height: 1.05;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
 }
 .inv-card[data-font='script'] .inv-card__title {
-  font-size: clamp(3.25rem, 2rem + 6cqi, 5.5rem);
+  --title-size: clamp(3.25rem, 2rem + 6cqi, 5.5rem);
+  font-size: var(--title-size);
   line-height: 1.1;
 }
 .inv-card[data-font='display'] .inv-card__title {
   font-weight: 800;
   letter-spacing: -0.02em;
-  font-size: clamp(2.75rem, 1.6rem + 5cqi, 5rem);
+  --title-size: clamp(2.75rem, 1.6rem + 5cqi, 5rem);
+  font-size: var(--title-size);
 }
 .inv-card[data-font='sans'] .inv-card__title {
   font-weight: 700;
@@ -370,6 +393,25 @@ body:has(.inv-page) {
   white-space: pre-line;
   max-width: 34rem;
   margin-inline: auto;
+}
+/* Card title and message sizes scale the design's own size, so every typeface keeps its proportions. */
+.inv-card .inv-card__title[data-size='s'] {
+  font-size: calc(var(--title-size) * 0.7);
+}
+.inv-card .inv-card__title[data-size='l'] {
+  font-size: calc(var(--title-size) * 1.2);
+}
+.inv-card .inv-card__title[data-size='xl'] {
+  font-size: calc(var(--title-size) * 1.4);
+}
+.inv-card__desc[data-size='s'] {
+  font-size: 16px;
+}
+.inv-card__desc[data-size='l'] {
+  font-size: 21px;
+}
+.inv-card__desc[data-size='xl'] {
+  font-size: 25px;
 }
 .inv-card[data-align='start'] .inv-card__desc {
   margin-inline: 0;

@@ -12,6 +12,7 @@ import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, r
 import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
 import { PillRow, Section, ToggleRow } from './inspector';
+import { TextStyleControls } from './text-style-controls';
 
 const KIND_LABELS: Record<EventKind, string> = { wedding: 'Wedding', party: 'Party', birthday: 'Birthday', meeting: 'Meeting', conference: 'Conference', other: 'Other' };
 const ORNAMENT_LABELS = { none: 'None', rule: 'Rule', frame: 'Frame', corners: 'Corners' } as const;
@@ -202,7 +203,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
             type="button"
             role="radio"
             aria-checked={d.preset === p.id}
-            onClick={() => onChange({ preset: p.id, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow })}
+            onClick={() => onChange({ preset: p.id, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle })}
             className={cn('overflow-hidden rounded-lg text-start ring-offset-2 transition-shadow duration-150', d.preset === p.id ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
           >
             <div className="inv-page pointer-events-none" style={{ ...designVars({ preset: p.id }, event), minHeight: 0, padding: 0, background: 'none' }}>
@@ -247,6 +248,8 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
         onChange={(font) => set({ font })}
         options={DESIGN_FONTS.map((f) => ({ value: f, label: FONT_NAMES[f].split(' ')[0] }))}
       />
+      <TextStyleControls label={t('Title size')} value={design?.titleStyle} onChange={(patch) => set({ titleStyle: { ...design?.titleStyle, ...patch } })} />
+      <TextStyleControls label={t('Message size')} value={design?.messageStyle} onChange={(patch) => set({ messageStyle: { ...design?.messageStyle, ...patch } })} />
       <PillRow label={t('Ornament')} value={d.ornament} onChange={(ornament) => set({ ornament })} options={ORNAMENTS.map((o) => ({ value: o, label: t(ORNAMENT_LABELS[o]) }))} />
       <PillRow
         label={t('Alignment')}

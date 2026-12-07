@@ -8,6 +8,7 @@ First Gatherly release, forked from FormCraft.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Added
+- Text style: size (small to extra large), bold, italic and underline for heading and text blocks and for the card's title and message.
 - Invitations: an event on any form (date, time zone, in person / online / hybrid, venue, meeting link, host, dress code, programme, guest limit, reply-by date) and six invitation templates.
 - Card designer with six presets, custom colours with contrast checks, four bundled typefaces, ornaments and a photo.
 - Guest page: invitation card, details card, reply card, add to calendar (.ics, Google, Outlook), local-time hint.

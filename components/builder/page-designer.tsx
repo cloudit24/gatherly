@@ -36,6 +36,7 @@ import {
 import type { FormSchema } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
 import { PillRow, Section } from './inspector';
+import { TextStyleControls } from './text-style-controls';
 
 const WIDTH_LABELS = { narrow: 'Narrow', standard: 'Standard', wide: 'Wide', full: 'Full' } as const;
 const BG_LABELS = { none: 'None', paper: 'Paper', sheet: 'White', accent: 'Accent', image: 'Picture' } as const;
@@ -608,7 +609,7 @@ function BlockInspector({
           <Section label={t('Heading')}>
             <input className="input" aria-label={t('Heading')} value={block.text} maxLength={LIMITS.heading} onChange={(e) => onPatch({ text: e.target.value } as Partial<Block>)} />
           </Section>
-          {size(block, t('Size'))}
+          <TextStyleControls label={t('Size')} value={block} onChange={(patch) => onPatch(patch as Partial<Block>)} />
           {align(block)}
         </>
       )}
@@ -618,7 +619,7 @@ function BlockInspector({
           <Section label={t('Text')} hint={t('Plain text; line breaks are kept')}>
             <textarea className="input min-h-[120px]" aria-label={t('Text')} value={block.text} maxLength={LIMITS.text} onChange={(e) => onPatch({ text: e.target.value } as Partial<Block>)} />
           </Section>
-          {size(block, t('Size'))}
+          <TextStyleControls label={t('Size')} value={block} onChange={(patch) => onPatch(patch as Partial<Block>)} />
           {align(block)}
         </>
       )}

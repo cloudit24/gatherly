@@ -1,5 +1,6 @@
 'use client';
 
+import { textStyleAttrs } from '@/lib/text-style';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { useT } from '@/components/i18n';
 import { pageFor, type Block, type PageLayout, type Row } from '@/lib/page-layout';
@@ -184,14 +185,14 @@ function blockBody(b: Block, card: CardProps, editing: boolean, t: (s: string) =
     case 'heading':
       if (!b.text.trim()) return waiting('Heading: write it in the panel');
       return (
-        <h2 className="inv-heading" data-size={b.size} data-align={b.align}>
+        <h2 className="inv-heading" {...textStyleAttrs(b)} data-align={b.align}>
           {b.text}
         </h2>
       );
     case 'text':
       if (!b.text.trim()) return waiting('Text: write it in the panel');
       return (
-        <p className="inv-text" data-size={b.size} data-align={b.align}>
+        <p className="inv-text" {...textStyleAttrs(b)} data-align={b.align}>
           {b.text}
         </p>
       );

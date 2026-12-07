@@ -3,6 +3,7 @@
  * Colours are plain hex values because hosts pick them; every preset passes WCAG AA for ink on paper
  * and accent on paper (checked in tests/design.test.ts), and custom picks are checked in the designer.
  */
+import { sanitizeTextStyle } from './text-style.ts';
 import type { DesignFont, DesignOrnament, DesignPreset, EventKind, InvitationDesign } from './types';
 
 export interface PresetDef {
@@ -46,7 +47,7 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const isPreset = (v: unknown): v is DesignPreset => typeof v === 'string' && v in PRESET_MAP;
 
 /** A design with every value filled in from its preset. */
-export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind = 'other'): Required<Omit<InvitationDesign, 'imageUrl' | 'eyebrow'>> & Pick<InvitationDesign, 'imageUrl' | 'eyebrow'> {
+export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind = 'other'): Required<Omit<InvitationDesign, 'imageUrl' | 'eyebrow' | 'titleStyle' | 'messageStyle'>> & Pick<InvitationDesign, 'imageUrl' | 'eyebrow' | 'titleStyle' | 'messageStyle'> {
   const p = PRESET_MAP[isPreset(d?.preset) ? d!.preset : PRESET_FOR_KIND[kind]];
   return {
     preset: p.id,
@@ -58,6 +59,8 @@ export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind =
     align: d?.align === 'start' || d?.align === 'center' ? d.align : p.align,
     imageUrl: d?.imageUrl,
     eyebrow: d?.eyebrow,
+    titleStyle: d?.titleStyle,
+    messageStyle: d?.messageStyle,
   };
 }
 
@@ -77,6 +80,8 @@ export function sanitizeDesign(v: unknown, safeImage: (u: unknown) => string): I
     align: o.align === 'start' || o.align === 'center' ? o.align : undefined,
     imageUrl: safeImage(o.imageUrl) || undefined,
     eyebrow: typeof o.eyebrow === 'string' ? o.eyebrow.trim().slice(0, 120) || undefined : undefined,
+    titleStyle: sanitizeTextStyle(o.titleStyle),
+    messageStyle: sanitizeTextStyle(o.messageStyle),
   };
 }
 
