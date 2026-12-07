@@ -33,6 +33,8 @@ import { InvitationCard, designVars } from '@/components/invitation/invitation-c
 import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
 import { PageDesigner } from './page-designer';
 import { STARTER_FOR_KIND, starterPage } from '@/lib/page-layout';
+import { withTemplateLook } from '@/lib/design';
+import { INVITATION_TEMPLATES } from '@/lib/invitation-templates';
 import { newEvent, presetForKind } from './invitation-editors';
 import '@/app/invitation.css';
 import { formLanguages } from '@/lib/form-i18n';
@@ -472,6 +474,10 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
           schema={draft.schema}
           locale={formLanguages(draft.schema)[0]}
           onChange={(page) => update((d) => ({ ...d, schema: { ...d.schema, settings: { ...d.schema.settings, page } } }))}
+          onApplyTemplate={(id) => {
+            const tpl = INVITATION_TEMPLATES.find((x) => x.id === id);
+            if (tpl) update((d) => ({ ...d, schema: withTemplateLook(d.schema, tpl.build()) }));
+          }}
         />
       ) : mode === 'translate' && multilingual ? (
         <div className="bg-grid flex-1 overflow-y-auto">

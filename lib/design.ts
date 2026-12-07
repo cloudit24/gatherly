@@ -4,7 +4,7 @@
  * and accent on paper (checked in tests/design.test.ts), and custom picks are checked in the designer.
  */
 import { sanitizeTextStyle } from './text-style.ts';
-import type { CardShape, DesignFont, DesignOrnament, DesignPreset, EventKind, InvitationDesign } from './types';
+import type { CardShape, DesignFont, DesignOrnament, DesignPreset, EventKind, FormSchema, InvitationDesign } from './types';
 
 export interface PresetDef {
   id: DesignPreset;
@@ -63,6 +63,23 @@ export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind =
     eyebrow: d?.eyebrow,
     titleStyle: d?.titleStyle,
     messageStyle: d?.messageStyle,
+  };
+}
+
+/**
+ * Gives an existing invitation another template's look: its card design and page layout. The words,
+ * questions, event, guests and replies stay, and so do the host's photo and opening line.
+ */
+export function withTemplateLook(target: FormSchema, template: FormSchema): FormSchema {
+  const mine = target.settings.design;
+  const look = template.settings.design;
+  return {
+    ...target,
+    settings: {
+      ...target.settings,
+      design: look ? { ...look, imageUrl: mine?.imageUrl, eyebrow: mine?.eyebrow } : mine,
+      page: template.settings.page ?? target.settings.page,
+    },
   };
 }
 

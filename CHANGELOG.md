@@ -9,6 +9,7 @@ First Gatherly release, forked from FormCraft.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
 ### Added
+- Change template on any invitation, published or not: swaps the card design and page layout and keeps the wording, questions, event, guests, replies, photo and opening line.
 - Page layout: column widths sit first in the row panel, with a Swap columns button.
 - Card shape in Card design: fit the words, portrait, square or landscape. Long text grows the card rather than being cut off.
 - Text style: size (small to extra large), bold, italic and underline for heading and text blocks and for the card's title and message.

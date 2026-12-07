@@ -3,13 +3,14 @@
 import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ArrowDown, ArrowLeftRight, ArrowUp, Copy, GripVertical, LayoutTemplate, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Copy, GripVertical, LayoutTemplate, Monitor, Plus, Shuffle, Smartphone, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { designVars } from '@/components/invitation/invitation-card';
 import { BLOCK_LABELS, InvitationPageRenderer } from '@/components/invitation/page-renderer';
-import { ConfirmDialog } from '@/components/ui';
+import { Button, ConfirmDialog, Modal } from '@/components/ui';
+import { INVITATION_TEMPLATES, type InvitationTemplateId } from '@/lib/invitation-templates';
 import { resolveDesign } from '@/lib/design';
 import {
   allBlocks,
@@ -50,6 +51,8 @@ interface Props {
   schema: FormSchema;
   locale: string;
   onChange: (page: PageLayout) => void;
+  /** Gives the invitation another template's card design and layout (words, questions and replies stay). */
+  onApplyTemplate: (id: InvitationTemplateId) => void;
 }
 
 /**
@@ -57,12 +60,13 @@ interface Props {
  * columns, fill the columns with blocks and set each row's width, background and spacing. The page on
  * the right is the real guest page; click a row or block there (or in the list) to edit it.
  */
-export function PageDesigner({ formId, title, description, schema, locale, onChange }: Props) {
+export function PageDesigner({ formId, title, description, schema, locale, onChange, onApplyTemplate }: Props) {
   const t = useT();
   const page = pageFor(schema);
   const [selected, setSelected] = useState<string | null>(null);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [starter, setStarter] = useState<StarterId | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const event = schema.event!;
   const accent = resolveDesign(schema.settings.design, event.kind).accent;
 
@@ -162,6 +166,10 @@ export function PageDesigner({ formId, title, description, schema, locale, onCha
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <aside className="scrollbar-thin min-h-0 overflow-y-auto border-slate-200 bg-white lg:w-[22rem] lg:shrink-0 lg:border-e">
         <div className="space-y-6 p-4">
+          <Button variant="secondary" size="sm" className="w-full" onClick={() => setTemplatesOpen(true)}>
+            <Shuffle className="h-4 w-4" aria-hidden /> {t('Change template')}
+          </Button>
+
           <section aria-labelledby="pd-starters">
             <h2 id="pd-starters" className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
               <LayoutTemplate className="h-4 w-4 text-brand-600" aria-hidden /> {t('Start from a layout')}
@@ -293,6 +301,16 @@ export function PageDesigner({ formId, title, description, schema, locale, onCha
         </div>
       </main>
 
+      <TemplateDialog
+        open={templatesOpen}
+        onClose={() => setTemplatesOpen(false)}
+        onApply={(id) => {
+          onApplyTemplate(id);
+          setTemplatesOpen(false);
+          setSelected(null);
+        }}
+      />
+
       <ConfirmDialog
         open={!!starter}
         onClose={() => setStarter(null)}
@@ -306,6 +324,57 @@ export function PageDesigner({ formId, title, description, schema, locale, onCha
         confirmLabel={t('Use this layout')}
       />
     </div>
+  );
+}
+
+/* ----------------------------- change template ----------------------------- */
+
+function TemplateDialog({ open, onClose, onApply }: { open: boolean; onClose: () => void; onApply: (id: InvitationTemplateId) => void }) {
+  const t = useT();
+  const [picked, setPicked] = useState<InvitationTemplateId | null>(null);
+  // Built once per opening: each template's own card colours and page layout, drawn as a thumbnail.
+  const looks = useMemo(() => (open ? INVITATION_TEMPLATES.map((tpl) => ({ tpl, schema: tpl.build() })) : []), [open]);
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title={t('Change template')}
+      description={t('Swaps the card design and page layout. Your wording, questions, event details, guests and replies stay.')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button variant="primary" disabled={!picked} onClick={() => picked && onApply(picked)}>
+            {t('Use this template')}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-3" role="radiogroup" aria-label={t('Templates')}>
+        {looks.map(({ tpl, schema }) => {
+          const d = resolveDesign(schema.settings.design, schema.event?.kind);
+          const on = picked === tpl.id;
+          return (
+            <button
+              key={tpl.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPicked(tpl.id)}
+              className={cn('rounded-lg p-2 text-start transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600', on ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
+            >
+              <div className="rounded p-1" style={{ background: d.paper }}>
+                <Thumb page={pageFor(schema)} accent={d.accent} />
+              </div>
+              <div className="mt-1.5 text-xs font-semibold text-slate-900">{t(tpl.name)}</div>
+              <div className="text-[11px] leading-snug text-slate-500">{t(tpl.tagline)}</div>
+            </button>
+          );
+        })}
+      </div>
+    </Modal>
   );
 }
 

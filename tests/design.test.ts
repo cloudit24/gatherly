@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contrastRatio, PRESETS, resolveDesign, sanitizeDesign } from '../lib/design.ts';
+import { contrastRatio, PRESETS, resolveDesign, sanitizeDesign, withTemplateLook } from '../lib/design.ts';
 
 test('every preset passes WCAG AA for ink and accent on paper', () => {
   for (const p of PRESETS) {
@@ -37,4 +37,20 @@ test('card shape is kept when known and defaults to fit', () => {
   assert.equal(sanitizeDesign({ preset: PRESETS[0].id, shape: 'portrait' }, () => '')!.shape, 'portrait');
   assert.equal(sanitizeDesign({ preset: PRESETS[0].id, shape: 'oval' }, () => '')!.shape, undefined);
   assert.equal(resolveDesign({ preset: PRESETS[0].id }).shape, 'auto');
+});
+
+test('changing template swaps the look and keeps words, questions, event and photo', () => {
+  const page = { rows: [] };
+  const mine = {
+    fields: [{ id: 'f1', type: 'text', label: 'Your name', required: true }],
+    event: { kind: 'wedding', start: '2027-01-01T17:00' },
+    settings: { submitLabel: 'Reply', page: { rows: [{ id: 'old' }] }, design: { preset: 'garden', ink: '#000000', imageUrl: '/api/uploads/a.jpg', eyebrow: 'Together' } },
+  } as never;
+  const tpl = { fields: [], settings: { page, design: { preset: 'midnight' } } } as never;
+  const out = withTemplateLook(mine, tpl) as any;
+  assert.deepEqual(out.fields, (mine as any).fields);
+  assert.deepEqual(out.event, (mine as any).event);
+  assert.equal(out.settings.submitLabel, 'Reply');
+  assert.equal(out.settings.page, page);
+  assert.deepEqual(out.settings.design, { preset: 'midnight', imageUrl: '/api/uploads/a.jpg', eyebrow: 'Together' });
 });
