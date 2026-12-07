@@ -340,10 +340,17 @@ body:has(.inv-page) {
   justify-content: center;
 }
 .inv-card[data-shape='portrait'] {
-  min-height: calc(min(100cqi, 44rem) * 1.4);
+  min-height: calc(min(100cqi, 30rem) * 1.4);
 }
 .inv-card[data-shape='square'] {
-  min-height: min(100cqi, 44rem);
+  min-height: min(100cqi, 36rem);
+}
+/* Upright shapes stay card-sized in a wide row instead of growing taller than the screen. */
+.inv-block[data-type='card'] .inv-card[data-shape='portrait'] {
+  max-width: 30rem;
+}
+.inv-block[data-type='card'] .inv-card[data-shape='square'] {
+  max-width: 36rem;
 }
 .inv-card[data-shape='landscape'] {
   min-height: calc(min(100cqi, 44rem) * 0.714);
