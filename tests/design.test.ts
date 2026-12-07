@@ -32,3 +32,9 @@ test('card title and message styles are cleaned', () => {
   assert.deepEqual(d.titleStyle, { size: 'xl', bold: true });
   assert.equal(d.messageStyle, undefined);
 });
+
+test('card shape is kept when known and defaults to fit', () => {
+  assert.equal(sanitizeDesign({ preset: PRESETS[0].id, shape: 'portrait' }, () => '')!.shape, 'portrait');
+  assert.equal(sanitizeDesign({ preset: PRESETS[0].id, shape: 'oval' }, () => '')!.shape, undefined);
+  assert.equal(resolveDesign({ preset: PRESETS[0].id }).shape, 'auto');
+});

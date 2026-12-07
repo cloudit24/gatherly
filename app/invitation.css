@@ -332,6 +332,22 @@ body:has(.inv-page) {
 .inv-card[data-align='start'] {
   text-align: start;
 }
+/* Card shapes are a minimum height from the card's width (capped like the card), so long words grow the card
+   instead of being cut off. The words sit in the middle of the extra room. */
+.inv-card:is([data-shape='portrait'], [data-shape='square'], [data-shape='landscape']) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.inv-card[data-shape='portrait'] {
+  min-height: calc(min(100cqi, 44rem) * 1.4);
+}
+.inv-card[data-shape='square'] {
+  min-height: min(100cqi, 44rem);
+}
+.inv-card[data-shape='landscape'] {
+  min-height: calc(min(100cqi, 44rem) * 0.714);
+}
 /* One deliberate tilt in a roomy column: the card was dropped on the table, not pasted into a page. */
 @container (min-width: 34rem) {
   .inv-card {

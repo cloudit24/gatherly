@@ -6,7 +6,7 @@ import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
 import { EVENT_KINDS, isTimeZone } from '@/lib/calendar';
-import { contrastRatio, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
+import { CARD_SHAPES, contrastRatio, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
 import type { EventDetails, EventKind, EventMode, FormField, GuestPrefill, InvitationDesign } from '@/lib/types';
@@ -16,6 +16,7 @@ import { TextStyleControls } from './text-style-controls';
 
 const KIND_LABELS: Record<EventKind, string> = { wedding: 'Wedding', party: 'Party', birthday: 'Birthday', meeting: 'Meeting', conference: 'Conference', other: 'Other' };
 const ORNAMENT_LABELS = { none: 'None', rule: 'Rule', frame: 'Frame', corners: 'Corners' } as const;
+const SHAPE_LABELS = { auto: 'Fit', portrait: 'Portrait', square: 'Square', landscape: 'Landscape' } as const;
 
 /** A fresh event: next week, 6 pm, in the host's time zone. */
 export function newEvent(kind: EventKind = 'other'): EventDetails {
@@ -188,6 +189,8 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
   const t = useT();
   const d = resolveDesign(design, event.kind);
   const set = (patch: Partial<InvitationDesign>) => onChange({ ...(design ?? { preset: d.preset }), ...patch });
+  // Switching preset swaps colours and type but keeps what the host chose on purpose.
+  const hostChoices: Partial<InvitationDesign> = { imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle, shape: design?.shape };
   const inkOk = contrastRatio(d.ink, d.paper) >= 4.5;
   const accentOk = contrastRatio(d.accent, d.paper) >= 3;
 
@@ -203,7 +206,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
             type="button"
             role="radio"
             aria-checked={d.preset === p.id}
-            onClick={() => onChange({ preset: p.id, imageUrl: design?.imageUrl, eyebrow: design?.eyebrow, titleStyle: design?.titleStyle, messageStyle: design?.messageStyle })}
+            onClick={() => onChange({ ...hostChoices, preset: p.id })}
             className={cn('overflow-hidden rounded-lg text-start ring-offset-2 transition-shadow duration-150', d.preset === p.id ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
           >
             <div className="inv-page pointer-events-none" style={{ ...designVars({ preset: p.id }, event), minHeight: 0, padding: 0, background: 'none' }}>
@@ -250,6 +253,7 @@ export function DesignEditor({ design, event, title, onChange }: { design: Invit
       />
       <TextStyleControls label={t('Title size')} value={design?.titleStyle} onChange={(patch) => set({ titleStyle: { ...design?.titleStyle, ...patch } })} />
       <TextStyleControls label={t('Message size')} value={design?.messageStyle} onChange={(patch) => set({ messageStyle: { ...design?.messageStyle, ...patch } })} />
+      <PillRow label={t('Card shape')} value={d.shape} onChange={(shape) => set({ shape })} options={CARD_SHAPES.map((s) => ({ value: s, label: t(SHAPE_LABELS[s]) }))} />
       <PillRow label={t('Ornament')} value={d.ornament} onChange={(ornament) => set({ ornament })} options={ORNAMENTS.map((o) => ({ value: o, label: t(ORNAMENT_LABELS[o]) }))} />
       <PillRow
         label={t('Alignment')}

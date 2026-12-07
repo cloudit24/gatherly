@@ -185,6 +185,8 @@ export interface EventDetails {
 export type DesignPreset = 'letterpress' | 'garden' | 'midnight' | 'confetti' | 'memo' | 'deco';
 export type DesignFont = 'serif' | 'script' | 'sans' | 'display';
 export type DesignOrnament = 'none' | 'rule' | 'frame' | 'corners';
+/** Card proportions: auto fits the words; the others keep a printed card's shape (a minimum, never cropping). */
+export type CardShape = 'auto' | 'portrait' | 'square' | 'landscape';
 
 export interface InvitationDesign {
   preset: DesignPreset;
@@ -194,6 +196,7 @@ export interface InvitationDesign {
   accent?: string;
   font?: DesignFont;
   ornament?: DesignOrnament;
+  shape?: CardShape;
   align?: 'center' | 'start';
   /** Photo or artwork on the card (/api/uploads/…). */
   imageUrl?: string;

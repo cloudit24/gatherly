@@ -53,6 +53,7 @@ export function InvitationCard({
       className="inv-card"
       data-font={d.font}
       data-ornament={d.ornament}
+      data-shape={compact ? undefined : d.shape}
       data-align={d.align}
       style={compact ? { padding: '28px 20px', transform: 'none', boxShadow: 'none' } : undefined}
       aria-label={title}

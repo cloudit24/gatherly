@@ -4,7 +4,7 @@
  * and accent on paper (checked in tests/design.test.ts), and custom picks are checked in the designer.
  */
 import { sanitizeTextStyle } from './text-style.ts';
-import type { DesignFont, DesignOrnament, DesignPreset, EventKind, InvitationDesign } from './types';
+import type { CardShape, DesignFont, DesignOrnament, DesignPreset, EventKind, InvitationDesign } from './types';
 
 export interface PresetDef {
   id: DesignPreset;
@@ -32,6 +32,7 @@ export const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p])) as R
 export const DESIGN_FONTS: DesignFont[] = ['serif', 'script', 'sans', 'display'];
 export const FONT_NAMES: Record<DesignFont, string> = { serif: 'Young Serif', script: 'Pinyon Script', sans: 'Hanken Grotesk', display: 'Bricolage Grotesque' };
 export const ORNAMENTS: DesignOrnament[] = ['none', 'rule', 'frame', 'corners'];
+export const CARD_SHAPES: CardShape[] = ['auto', 'portrait', 'square', 'landscape'];
 
 /** The preset each kind of event starts with. */
 export const PRESET_FOR_KIND: Record<EventKind, DesignPreset> = {
@@ -56,6 +57,7 @@ export function resolveDesign(d: InvitationDesign | undefined, kind: EventKind =
     accent: d?.accent && HEX_RE.test(d.accent) ? d.accent : p.accent,
     font: d?.font && DESIGN_FONTS.includes(d.font) ? d.font : p.font,
     ornament: d?.ornament && ORNAMENTS.includes(d.ornament) ? d.ornament : p.ornament,
+    shape: d?.shape && CARD_SHAPES.includes(d.shape) ? d.shape : 'auto',
     align: d?.align === 'start' || d?.align === 'center' ? d.align : p.align,
     imageUrl: d?.imageUrl,
     eyebrow: d?.eyebrow,
@@ -77,6 +79,7 @@ export function sanitizeDesign(v: unknown, safeImage: (u: unknown) => string): I
     accent: hex(o.accent),
     font: DESIGN_FONTS.includes(o.font as DesignFont) ? (o.font as DesignFont) : undefined,
     ornament: ORNAMENTS.includes(o.ornament as DesignOrnament) ? (o.ornament as DesignOrnament) : undefined,
+    shape: CARD_SHAPES.includes(o.shape as CardShape) && o.shape !== 'auto' ? (o.shape as CardShape) : undefined,
     align: o.align === 'start' || o.align === 'center' ? o.align : undefined,
     imageUrl: safeImage(o.imageUrl) || undefined,
     eyebrow: typeof o.eyebrow === 'string' ? o.eyebrow.trim().slice(0, 120) || undefined : undefined,
