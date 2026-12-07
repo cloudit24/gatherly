@@ -3,7 +3,7 @@
 import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ArrowDown, ArrowUp, Copy, GripVertical, LayoutTemplate, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Copy, GripVertical, LayoutTemplate, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
@@ -424,22 +424,8 @@ function RowInspector({
       </div>
       {holdsReply && <p className="text-[11px] text-slate-500">{t('This row holds the reply form. Move the reply form to another row to remove it.')}</p>}
 
-      <PillRow label={t('Width')} value={row.width} onChange={(width) => onPatch({ width })} options={ROW_WIDTHS.map((w) => ({ value: w, label: t(WIDTH_LABELS[w]) }))} />
-      <PillRow label={t('Background')} value={row.background} onChange={(background) => onPatch({ background })} options={ROW_BACKGROUNDS.map((b) => ({ value: b, label: t(BG_LABELS[b]) }))} />
-      {row.background === 'image' && <ImageUpload label={t('Picture behind the row')} variant="cover" value={row.imageUrl} onChange={(imageUrl) => onPatch({ imageUrl })} />}
-      <PillRow label={t('Space above and below')} value={row.padding} onChange={(padding) => onPatch({ padding })} options={(['s', 'm', 'l'] as const).map((s) => ({ value: s, label: t(SIZE_LABELS[s]) }))} />
-      <PillRow
-        label={t('Line up columns')}
-        value={row.valign}
-        onChange={(valign) => onPatch({ valign })}
-        options={[
-          { value: 'start', label: t('Top') },
-          { value: 'center', label: t('Middle') },
-        ]}
-      />
-
       <div>
-        <div className="mb-1.5 text-xs text-slate-500">{t('Columns')}</div>
+        <div className="mb-1.5 text-xs text-slate-500">{t('Column widths')}</div>
         <div className="grid grid-cols-6 gap-1">
           {COLUMN_SPLITS.map((spans) => {
             const on = spans.join() === row.columns.map((c) => c.span).join();
@@ -459,7 +445,31 @@ function RowInspector({
             );
           })}
         </div>
+        {row.columns.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onPatch({ columns: [...row.columns].reverse() })}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:ring-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden /> {t('Swap columns')}
+          </button>
+        )}
       </div>
+
+
+      <PillRow label={t('Width')} value={row.width} onChange={(width) => onPatch({ width })} options={ROW_WIDTHS.map((w) => ({ value: w, label: t(WIDTH_LABELS[w]) }))} />
+      <PillRow label={t('Background')} value={row.background} onChange={(background) => onPatch({ background })} options={ROW_BACKGROUNDS.map((b) => ({ value: b, label: t(BG_LABELS[b]) }))} />
+      {row.background === 'image' && <ImageUpload label={t('Picture behind the row')} variant="cover" value={row.imageUrl} onChange={(imageUrl) => onPatch({ imageUrl })} />}
+      <PillRow label={t('Space above and below')} value={row.padding} onChange={(padding) => onPatch({ padding })} options={(['s', 'm', 'l'] as const).map((s) => ({ value: s, label: t(SIZE_LABELS[s]) }))} />
+      <PillRow
+        label={t('Line up columns')}
+        value={row.valign}
+        onChange={(valign) => onPatch({ valign })}
+        options={[
+          { value: 'start', label: t('Top') },
+          { value: 'center', label: t('Middle') },
+        ]}
+      />
 
       {row.columns.map((c, i) => (
         <div key={c.id} className="space-y-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
