@@ -8,6 +8,9 @@ First Gatherly release, forked from FormCraft.
 - Invitations ignore the form's Split and Minimal looks, so the reply form no longer draws a second title panel inside its column. The template picker no longer offers a form look for invitations.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.
 
+### Changed
+- The footer credit reads "Gatherly Powered by Cloudit24"; Cloudit24 links to its GitHub (override with `NEXT_PUBLIC_GATHERLY_COMPANY_URL`).
+
 ### Added
 - Google Maps location for the venue: paste a place's share link, or guests get an "Open in Google Maps" search for the venue and address. Links only, nothing embedded.
 - Opening and effects: a guest page can open with a gentle reveal or an envelope the guest opens, then play glitter, confetti, balloons, fireworks, flowers, falling leaves or lasers once, or a quiet professional one: shimmer, rising dots or accent lines. Set in Card design, with a Play button for the preview. Guests with reduced motion, or without scripts, get the page at once.
