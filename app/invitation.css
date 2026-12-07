@@ -17,6 +17,11 @@
   --inv-shade: #000000;
   --inv-shadow-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.18);
   --inv-shadow-2: 0 2px 4px rgb(0 0 0 / 0.08), 0 24px 48px -20px rgb(0 0 0 / 0.35);
+  /* Page layout rows: a picture band is darkened so its words read in white. */
+  --inv-image-overlay: rgb(0 0 0 / 0.55);
+  --inv-on-image: #ffffff;
+  /* The builder's selection ring around a row or block. */
+  --inv-edit-ring: #2563eb;
 }
 
 .inv-page {
@@ -59,7 +64,12 @@ body:has(.inv-page) {
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.55;
-  padding: var(--space-12) 16px var(--space-8);
+  padding: var(--space-12) 0 var(--space-8);
+  container: inv-page / inline-size;
+}
+/* A page that opens with a coloured band starts at the very top. */
+.inv-page:has(> .inv-rows > .inv-row:first-child:not([data-bg='none'])) {
+  padding-top: 0;
 }
 
 /* The card shown on its own above the builder's questions: the tokens without the page around it. */
@@ -78,8 +88,212 @@ body:has(.inv-page) {
 .inv-stack {
   max-width: var(--measure);
   margin-inline: auto;
+  padding-inline: var(--space-4);
   display: grid;
   gap: var(--space-8);
+}
+.inv-notice {
+  margin-bottom: var(--space-8);
+}
+
+/* --------------------------- page layout: rows and columns --------------------------- */
+/* Rows of up to four columns on a 12-column grid (lib/page-layout.ts). Columns stack on phones. */
+
+.inv-rows {
+  display: grid;
+}
+.inv-row {
+  --row-ink: var(--color-ink);
+  color: var(--row-ink);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+  min-width: 0;
+}
+.inv-row[data-pad='m'] {
+  padding-block: 40px;
+}
+.inv-row[data-pad='l'] {
+  padding-block: 72px;
+}
+.inv-row[data-bg='paper'] {
+  background: var(--color-paper);
+}
+.inv-row[data-bg='sheet'] {
+  --row-ink: var(--color-sheet-ink);
+  background: var(--color-sheet);
+}
+.inv-row[data-bg='accent'] {
+  --row-ink: var(--color-on-accent);
+  background: var(--color-accent);
+}
+.inv-row[data-bg='image'] {
+  --row-ink: var(--inv-on-image);
+  background:
+    linear-gradient(var(--inv-image-overlay), var(--inv-image-overlay)),
+    var(--inv-row-image) center / cover no-repeat;
+}
+.inv-row__grid {
+  max-width: 40rem;
+  margin-inline: auto;
+  display: grid;
+  /* One column on phones; the 12-column grid starts at 48rem (its gaps alone are wider than a phone). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.inv-row[data-width='standard'] .inv-row__grid {
+  max-width: 64rem;
+}
+.inv-row[data-width='wide'] .inv-row__grid {
+  max-width: 80rem;
+}
+.inv-row[data-width='full'] .inv-row__grid {
+  max-width: none;
+}
+.inv-row[data-valign='center'] .inv-row__grid {
+  align-items: center;
+}
+.inv-col {
+  /* Cards, details and headings size themselves to the column they sit in, not to the window. */
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+  min-width: 0;
+}
+/* Container queries, so the builder's phone preview stacks the columns the way a phone does. */
+@container inv-page (min-width: 48rem) {
+  .inv-row {
+    padding-inline: var(--space-6);
+  }
+  .inv-row[data-width='full'] {
+    padding-inline: var(--space-12);
+  }
+  .inv-row__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .inv-col {
+    grid-column: span var(--span, 12);
+  }
+  /* Stays in view while the other columns scroll; never on phones, where columns stack. */
+  .inv-col[data-sticky] {
+    position: sticky;
+    top: var(--space-6);
+    align-self: start;
+  }
+}
+
+/* ------------------------------- page layout: blocks ------------------------------- */
+
+.inv-block {
+  min-width: 0;
+}
+/* The card keeps its printed proportions in a wide column. */
+.inv-block[data-type='card'] .inv-card {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.inv-heading {
+  font-family: var(--font-card);
+  font-weight: 400;
+  line-height: 1.15;
+  font-size: clamp(1.75rem, 1.3rem + 1.6cqi, 2.5rem);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.inv-heading[data-size='s'] {
+  font-size: 24px;
+}
+.inv-heading[data-size='l'] {
+  font-size: clamp(2.5rem, 1.6rem + 3.4cqi, 4rem);
+}
+.inv-text {
+  font-size: 18px;
+  white-space: pre-line;
+  max-width: 65ch;
+  overflow-wrap: break-word;
+}
+.inv-text[data-size='s'] {
+  font-size: 16px;
+}
+.inv-text[data-size='l'] {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.inv-heading[data-align='center'],
+.inv-text[data-align='center'] {
+  text-align: center;
+  margin-inline: auto;
+}
+.inv-actions[data-align='center'] {
+  justify-content: center;
+}
+.inv-figure {
+  margin: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+.inv-figure[data-shape='square'] {
+  aspect-ratio: 1;
+}
+.inv-figure[data-shape='tall'] {
+  aspect-ratio: 3 / 4;
+}
+.inv-figure[data-shape='natural'] {
+  aspect-ratio: auto;
+}
+.inv-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inv-divider {
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+  margin: 0;
+}
+.inv-spacer {
+  height: var(--space-4);
+}
+.inv-spacer[data-size='m'] {
+  height: 40px;
+}
+.inv-spacer[data-size='l'] {
+  height: 80px;
+}
+/* On an accent band the main button turns around so it doesn't vanish into the band. */
+.inv-row[data-bg='accent'] .inv-block > .inv-actions .inv-btn--primary {
+  background: var(--color-on-accent);
+  border-color: var(--color-on-accent);
+  color: var(--color-accent);
+}
+
+/* The builder: rows and blocks are picked by clicking them. */
+.inv-row[data-editable],
+.inv-block[data-editable] {
+  cursor: pointer;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+.inv-row[data-editable]:hover,
+.inv-block[data-editable]:hover {
+  outline-color: var(--inv-edit-ring);
+}
+.inv-row[data-selected],
+.inv-block[data-selected] {
+  outline: 2px solid var(--inv-edit-ring);
+}
+.inv-row[data-editable] {
+  outline-offset: -4px;
+}
+.inv-empty {
+  border: 1.5px dashed color-mix(in oklab, currentColor 40%, transparent);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  font-size: 15px;
+  text-align: center;
 }
 
 /* ------------------------------- the card ------------------------------- */
@@ -98,8 +312,8 @@ body:has(.inv-page) {
 .inv-card[data-align='start'] {
   text-align: start;
 }
-/* One deliberate tilt on wide screens: the card was dropped on the table, not pasted into a page. */
-@media (min-width: 48rem) {
+/* One deliberate tilt in a roomy column: the card was dropped on the table, not pasted into a page. */
+@container (min-width: 34rem) {
   .inv-card {
     transform: rotate(-0.7deg);
     padding: 80px var(--space-16);
@@ -111,7 +325,7 @@ body:has(.inv-page) {
   aspect-ratio: 3 / 2;
   overflow: hidden;
 }
-@media (min-width: 48rem) {
+@container (min-width: 34rem) {
   .inv-card__photo {
     margin: -80px calc(var(--space-16) * -1) var(--space-12);
   }
@@ -130,20 +344,20 @@ body:has(.inv-page) {
 .inv-card__title {
   font-family: var(--font-card);
   font-weight: 400;
-  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+  font-size: clamp(2.5rem, 1.6rem + 4cqi, 4.25rem);
   line-height: 1.05;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
 }
 .inv-card[data-font='script'] .inv-card__title {
-  font-size: clamp(3.25rem, 2rem + 6vw, 5.5rem);
+  font-size: clamp(3.25rem, 2rem + 6cqi, 5.5rem);
   line-height: 1.1;
 }
 .inv-card[data-font='display'] .inv-card__title {
   font-weight: 800;
   letter-spacing: -0.02em;
-  font-size: clamp(2.75rem, 1.6rem + 5vw, 5rem);
+  font-size: clamp(2.75rem, 1.6rem + 5cqi, 5rem);
 }
 .inv-card[data-font='sans'] .inv-card__title {
   font-weight: 700;
@@ -165,7 +379,7 @@ body:has(.inv-page) {
 .inv-card__when {
   margin-top: var(--space-8);
   font-family: var(--font-card);
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-size: clamp(1.375rem, 1.1rem + 1cqi, 1.75rem);
   line-height: 1.25;
 }
 .inv-card[data-font='script'] .inv-card__when {
@@ -230,7 +444,7 @@ body:has(.inv-page) {
   padding: var(--space-8) var(--space-6);
   min-width: 0;
 }
-@media (min-width: 48rem) {
+@container (min-width: 34rem) {
   .inv-sheet {
     padding: var(--space-12);
   }
@@ -260,7 +474,7 @@ body:has(.inv-page) {
   border-top: 0;
   padding-top: 0;
 }
-@media (min-width: 40rem) {
+@container (min-width: 30rem) {
   .inv-facts__row {
     grid-template-columns: 7.5rem minmax(0, 1fr);
   }

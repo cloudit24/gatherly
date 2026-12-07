@@ -14,8 +14,8 @@ import { formLayout, LAYOUT_PAGE } from '@/lib/form-layout';
 import { getSettings } from '@/lib/settings';
 import { accentVars } from '@/lib/theme';
 import { cn, safeJson } from '@/lib/utils';
-import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
-import { InvitationView } from '@/components/invitation/invitation-view';
+import { designVars } from '@/components/invitation/invitation-card';
+import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
 import { rsvpClosed, type CalendarEntry } from '@/lib/calendar';
 import { findGuest } from '@/lib/guests';
 import type { Answers, FormDTO } from '@/lib/types';
@@ -115,22 +115,25 @@ async function InvitationPage({ form, searchParams }: { form: FormDTO; searchPar
 
   return (
     <main className="inv-page" style={designVars(form.schema.settings.design, event)} dir={dirOf(lang)} lang={lang}>
-      <div className="inv-stack">
-        {preview && form.status !== 'ACTIVE' && <p className="inv-sheet light">{t('Previewing a draft. Publish the form to start accepting responses.')}</p>}
-        <InvitationCard title={form.title} description={form.description} event={event} design={form.schema.settings.design} locale={lang} />
-        <InvitationView
-          formId={form.id}
-          title={form.title}
-          schema={publicSchema(form.schema)}
-          mode={preview ? 'preview' : 'live'}
-          locale={lang}
-          initialLanguage={searchParams.lang}
-          guest={guest}
-          closedMessage={closedMessage}
-          entry={entry}
-          icsHref={`/api/forms/${form.id}/ics`}
+      {preview && form.status !== 'ACTIVE' && (
+        <div className="inv-stack inv-notice">
+          <p className="inv-sheet light">{t('Previewing a draft. Publish the form to start accepting responses.')}</p>
+        </div>
+      )}
+      <InvitationPageRenderer
+        description={form.description}
+        design={form.schema.settings.design}
+        formId={form.id}
+        title={form.title}
+        schema={publicSchema(form.schema)}
+        mode={preview ? 'preview' : 'live'}
+        locale={lang}
+        initialLanguage={searchParams.lang}
+        guest={guest}
+        closedMessage={closedMessage}
+        entry={entry}
+        icsHref={`/api/forms/${form.id}/ics`}
         />
-      </div>
       <footer className="inv-footer light">
         <PoweredBy className="" initialLang={lang} footerText={app.footerText} footerUrl={app.footerUrl || undefined} logoUrl={app.logoUrl || undefined} />
       </footer>

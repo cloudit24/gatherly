@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useT } from '@/components/i18n';
 import { eventRange, googleCalendarUrl, meetingProvider, outlookCalendarUrl, type CalendarEntry } from '@/lib/calendar';
 import { eventDateText, eventTimeText, zoneLabel } from '@/lib/event-format';
 import { intlLocale } from '@/lib/utils';
+import type { DetailPart } from '@/lib/page-layout';
 import type { EventDetails as Event } from '@/lib/types';
 
 /** "Add to calendar": Google and Outlook links open in the guest's browser; the .ics file comes from this server. */
@@ -31,6 +32,21 @@ export function CalendarButtons({ entry, icsHref }: { entry: CalendarEntry; icsH
   );
 }
 
+/** Which rows of the details card have something to show; `parts` limits it to some of them. */
+export function detailRows(event: Event, parts?: DetailPart[]) {
+  const want = (p: DetailPart) => !parts || parts.includes(p);
+  const venue = event.mode !== 'online' ? event.venue : undefined;
+  return {
+    when: want('when'),
+    where: want('where') && !!venue && !!(venue.name || venue.address),
+    online: want('online') && event.mode !== 'in_person' && !!event.online,
+    host: want('host') && !!event.host,
+    dress: want('dress') && !!event.dressCode,
+    agenda: want('agenda') && !!event.agenda?.length,
+  };
+}
+export const hasDetails = (event: Event, parts?: DetailPart[]) => Object.values(detailRows(event, parts)).some(Boolean);
+
 /** The guest's own time, when they are in another time zone than the event. */
 function useLocalTime(event: Event, locale: string) {
   const [text, setText] = useState('');
@@ -49,9 +65,26 @@ function useLocalTime(event: Event, locale: string) {
 /**
  * The details card: when, where, how to join, what to wear and the running order, plus
  * "add to calendar". Like the enclosure card that comes with a printed invitation.
+ * `parts` limits it to some of those (a page layout can spread them over columns); then it has no
+ * "Details" heading, and it draws nothing when the event has none of them.
  */
-export function EventDetailsCard({ event, entry, icsHref, locale, meetingUrl }: { event: Event; entry: CalendarEntry; icsHref: string; locale: string; meetingUrl?: string | null }) {
+export function EventDetailsCard({
+  event,
+  entry,
+  icsHref,
+  locale,
+  meetingUrl,
+  parts,
+}: {
+  event: Event;
+  entry: CalendarEntry;
+  icsHref: string;
+  locale: string;
+  meetingUrl?: string | null;
+  parts?: DetailPart[];
+}) {
   const t = useT();
+  const titleId = useId();
   const local = useLocalTime(event, locale);
   const date = eventDateText(event, locale);
   const time = eventTimeText(event, locale);
@@ -59,13 +92,18 @@ export function EventDetailsCard({ event, entry, icsHref, locale, meetingUrl }: 
   const joinUrl = meetingUrl ?? online?.url;
   const provider = meetingProvider(online ? { ...online, url: joinUrl ?? '' } : undefined);
   const venue = event.mode !== 'online' ? event.venue : undefined;
+  const show = detailRows(event, parts);
+  if (!Object.values(show).some(Boolean)) return null;
 
   return (
-    <section className="inv-sheet light" aria-labelledby="inv-details-title">
-      <h2 id="inv-details-title" className="inv-sheet__title">
-        {t('Details')}
-      </h2>
+    <section className="inv-sheet light" aria-labelledby={parts ? undefined : titleId} aria-label={parts ? t('Details') : undefined}>
+      {!parts && (
+        <h2 id={titleId} className="inv-sheet__title">
+          {t('Details')}
+        </h2>
+      )}
       <dl className="inv-facts">
+        {show.when && (
         <div className="inv-facts__row">
           <dt>{t('When')}</dt>
           <dd>
@@ -80,8 +118,9 @@ export function EventDetailsCard({ event, entry, icsHref, locale, meetingUrl }: 
             <CalendarButtons entry={{ ...entry, meetingUrl: joinUrl ?? undefined }} icsHref={icsHref} />
           </dd>
         </div>
+        )}
 
-        {venue && (venue.name || venue.address) && (
+        {show.where && venue && (
           <div className="inv-facts__row">
             <dt>{t('Where')}</dt>
             <dd>
@@ -99,7 +138,7 @@ export function EventDetailsCard({ event, entry, icsHref, locale, meetingUrl }: 
           </div>
         )}
 
-        {online && (
+        {show.online && online && (
           <div className="inv-facts__row">
             <dt>{t('Join online')}</dt>
             <dd>
@@ -119,24 +158,24 @@ export function EventDetailsCard({ event, entry, icsHref, locale, meetingUrl }: 
           </div>
         )}
 
-        {event.host && (
+        {show.host && (
           <div className="inv-facts__row">
             <dt>{t('Host')}</dt>
             <dd>{event.host}</dd>
           </div>
         )}
-        {event.dressCode && (
+        {show.dress && (
           <div className="inv-facts__row">
             <dt>{t('Dress code')}</dt>
             <dd>{event.dressCode}</dd>
           </div>
         )}
-        {!!event.agenda?.length && (
+        {show.agenda && (
           <div className="inv-facts__row">
             <dt>{t('Programme')}</dt>
             <dd>
               <ol className="inv-agenda">
-                {event.agenda.map((a) => (
+                {event.agenda!.map((a) => (
                   <li key={a.id}>
                     <time>{a.time}</time>
                     <span>{a.title}</span>

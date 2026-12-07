@@ -1,15 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { FormRenderer, type DoneInfo, type GuestContext } from '@/components/form/form-renderer';
 import { useT } from '@/components/i18n';
 import type { CalendarEntry } from '@/lib/calendar';
 import { shortDateText } from '@/lib/event-format';
+import type { DetailPart } from '@/lib/page-layout';
 import { RSVP_MAYBE, RSVP_NO, RSVP_YES } from '@/lib/rsvp';
 import type { FormSchema } from '@/lib/types';
 import { CalendarButtons, EventDetailsCard } from './event-details';
 
-interface Props {
+export interface InvitationContext {
   formId: string;
   title: string;
   schema: FormSchema;
@@ -23,19 +24,49 @@ interface Props {
   icsHref: string;
 }
 
+interface Shared extends InvitationContext {
+  /** The meeting link handed over after a "coming" reply; the details blocks show it too. */
+  meetingUrl: string | null;
+  setMeetingUrl: (u: string | null) => void;
+  replied: boolean;
+  setReplied: (r: boolean) => void;
+}
+
+const Ctx = createContext<Shared | null>(null);
+const useInvitation = () => {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('Invitation blocks need an <InvitationProvider>');
+  return c;
+};
+
 /**
- * Everything under the card: the details card and the reply card. Once a guest replies, the reply
- * card thanks them and, if they are coming, hands over the calendar entry and the meeting link.
+ * Holds what the details and reply blocks share, so a page layout can put them in different columns:
+ * once a guest replies "coming", every details block shows the meeting link the reply unlocked.
  */
-export function InvitationView({ formId, title, schema, mode, locale, initialLanguage, guest, closedMessage, entry, icsHref }: Props) {
-  const t = useT();
-  const event = schema.event!;
+export function InvitationProvider({ children, ...value }: InvitationContext & { children: ReactNode }) {
   const [meetingUrl, setMeetingUrl] = useState<string | null>(null);
   const [replied, setReplied] = useState(false);
+  return <Ctx.Provider value={{ ...value, meetingUrl, setMeetingUrl, replied, setReplied }}>{children}</Ctx.Provider>;
+}
+
+/** When, where, how to join and the rest; `parts` shows only some of them. */
+export function DetailsBlock({ parts }: { parts?: DetailPart[] }) {
+  const c = useInvitation();
+  return <EventDetailsCard event={c.schema.event!} entry={c.entry} icsHref={c.icsHref} locale={c.locale} meetingUrl={c.meetingUrl} parts={parts} />;
+}
+
+/**
+ * The reply card. Once a guest replies, it thanks them and, if they are coming, hands over the
+ * calendar entry and the meeting link.
+ */
+export function ReplyBlock() {
+  const t = useT();
+  const { formId, title, schema, mode, initialLanguage, guest, closedMessage, entry, icsHref, locale, meetingUrl, setMeetingUrl, replied, setReplied } = useInvitation();
+  const event = schema.event!;
   const changing = !!guest?.previous;
 
   const done = (info: DoneInfo) => {
-    if (info.meetingUrl && info.meetingUrl !== meetingUrl) queueMicrotask(() => setMeetingUrl(info.meetingUrl));
+    if (info.meetingUrl && info.meetingUrl !== meetingUrl) queueMicrotask(() => setMeetingUrl(info.meetingUrl ?? null));
     if (!replied) queueMicrotask(() => setReplied(true));
     const head =
       info.reply === RSVP_NO
@@ -77,25 +108,21 @@ export function InvitationView({ formId, title, schema, mode, locale, initialLan
   };
 
   return (
-    <>
-      <EventDetailsCard event={event} entry={entry} icsHref={icsHref} locale={locale} meetingUrl={meetingUrl} />
-
-      <section className="inv-sheet inv-reply light" aria-labelledby="inv-reply-title">
-        <h2 id="inv-reply-title" className="inv-sheet__title">
-          {guest ? t('Your reply, {name}', { name: guest.name }) : t('Your reply')}
-        </h2>
-        {event.rsvpBy && !closedMessage && !replied && (
-          <p className="inv-reply__by">
-            {t('Kindly reply by')} <strong>{shortDateText(event.rsvpBy, event.timezone, locale)}</strong>
-          </p>
-        )}
-        {changing && !closedMessage && !replied && <p className="inv-reply__by">{t('You’ve already replied. Change anything below and send it again.')}</p>}
-        {closedMessage ? (
-          <p className="inv-closed">{closedMessage}</p>
-        ) : (
-          <FormRenderer formId={formId} title={title} schema={schema} mode={mode} initialLanguage={initialLanguage} guest={guest} renderDone={done} hideHeader />
-        )}
-      </section>
-    </>
+    <section className="inv-sheet inv-reply light" aria-labelledby="inv-reply-title">
+      <h2 id="inv-reply-title" className="inv-sheet__title">
+        {guest ? t('Your reply, {name}', { name: guest.name }) : t('Your reply')}
+      </h2>
+      {event.rsvpBy && !closedMessage && !replied && (
+        <p className="inv-reply__by">
+          {t('Kindly reply by')} <strong>{shortDateText(event.rsvpBy, event.timezone, locale)}</strong>
+        </p>
+      )}
+      {changing && !closedMessage && !replied && <p className="inv-reply__by">{t('You’ve already replied. Change anything below and send it again.')}</p>}
+      {closedMessage ? (
+        <p className="inv-closed">{closedMessage}</p>
+      ) : (
+        <FormRenderer formId={formId} title={title} schema={schema} mode={mode} initialLanguage={initialLanguage} guest={guest} renderDone={done} hideHeader />
+      )}
+    </section>
   );
 }

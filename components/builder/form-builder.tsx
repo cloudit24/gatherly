@@ -30,7 +30,7 @@ import { Button, buttonClass, Spinner, StatusBadge } from '@/components/ui';
 import { cloneField, createField, isChoice } from '@/lib/fields';
 import type { EventDetails, EventKind, FieldType, FormBranding, FormDTO, FormField, FormSchema, FormSettings, FormStatus } from '@/lib/types';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
-import { InvitationView } from '@/components/invitation/invitation-view';
+import { InvitationPageRenderer } from '@/components/invitation/page-renderer';
 import { newEvent, presetForKind } from './invitation-editors';
 import '@/app/invitation.css';
 import { formLanguages } from '@/lib/form-i18n';
@@ -474,9 +474,9 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
         // Invitations: exactly the guest page (card, details card, reply card), nothing is saved.
         <div className="flex-1 overflow-y-auto">
           <div className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)}>
-            <div className="inv-stack">
-              <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
-              <InvitationView
+            <InvitationPageRenderer
+                description={draft.description}
+                design={draft.schema.settings.design}
                 formId={initial.id}
                 title={draft.title}
                 schema={draft.schema}
@@ -485,7 +485,6 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                 entry={{ uid: initial.id, title: draft.title, description: draft.description, event: draft.schema.event }}
                 icsHref={`/api/forms/${initial.id}/ics`}
               />
-            </div>
           </div>
         </div>
       ) : mode === 'preview' ? (
