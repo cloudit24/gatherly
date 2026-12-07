@@ -259,6 +259,26 @@ export function buildIcs(entries: CalendarEntry[], opts: { name?: string; domain
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
+/**
+ * Where the guest's "map" button goes: the host's own map link, else a Google Maps search for the venue's
+ * name and address. Only a link: nothing is fetched or embedded, so no map provider sees anyone until
+ * the guest taps it.
+ */
+export function venueMapLink(venue: EventVenue | undefined): { href: string; google: boolean } | null {
+  if (!venue) return null;
+  if (venue.mapUrl) {
+    let host = '';
+    try {
+      host = new URL(venue.mapUrl).hostname;
+    } catch {
+      return null;
+    }
+    return { href: venue.mapUrl, google: /(^|\.)google\.[a-z.]+$|(^|\.)goo\.gl$/.test(host) };
+  }
+  const query = [venue.name, venue.address].map((s) => s?.trim()).filter(Boolean).join(', ');
+  return query ? { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, google: true } : null;
+}
+
 /** "Add to Google Calendar" link (opens Google in the guest's browser; nothing passes through this server). */
 export function googleCalendarUrl(e: CalendarEntry): string | null {
   const range = eventRange(e.event);

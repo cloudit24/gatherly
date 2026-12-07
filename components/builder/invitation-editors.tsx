@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 import { useT } from '@/components/i18n';
 import { ImageUpload } from '@/components/image-upload';
 import { InvitationCard, designVars } from '@/components/invitation/invitation-card';
-import { EVENT_KINDS, isTimeZone } from '@/lib/calendar';
+import { EVENT_KINDS, isTimeZone, venueMapLink } from '@/lib/calendar';
 import { CARD_SHAPES, contrastRatio, EFFECTS, OPENINGS, PROFESSIONAL_EFFECTS, DESIGN_FONTS, FONT_NAMES, ORNAMENTS, PRESETS, PRESET_FOR_KIND, resolveDesign } from '@/lib/design';
 import { isChoice } from '@/lib/fields';
 import { DEFAULT_MAX_PARTY, DEFAULT_RSVP_LABELS, MAX_PARTY_LIMIT, RSVP_VALUES, rsvpOptions } from '@/lib/rsvp';
@@ -140,8 +140,16 @@ export function EventEditor({ event, onChange }: { event: EventDetails; onChange
           <Section label={t('Address')}>
             <textarea className="input resize-none" rows={2} value={venue.address ?? ''} onChange={(e) => setVenue({ address: e.target.value })} />
           </Section>
-          <Section label={t('Map link')} hint={t('Optional')}>
-            <input className="input" type="url" dir="ltr" value={venue.mapUrl ?? ''} onChange={(e) => setVenue({ mapUrl: e.target.value })} placeholder="https://www.openstreetmap.org/…" />
+          <Section label={t('Google Maps location')} hint={t('Optional')}>
+            <input className="input" type="url" dir="ltr" value={venue.mapUrl ?? ''} onChange={(e) => setVenue({ mapUrl: e.target.value })} placeholder="https://maps.app.goo.gl/…" aria-describedby="map-help" />
+            <p id="map-help" className="mt-1 text-[11px] text-slate-500">
+              {t('In Google Maps, open the place, tap Share and copy the link. Without a link, guests get a Google Maps search for the venue and address.')}
+            </p>
+            {!venue.mapUrl && (venue.name || venue.address) && (
+              <a className="mt-1 inline-flex text-xs font-medium text-brand-700 underline-offset-2 hover:underline" href={venueMapLink({ name: venue.name, address: venue.address })?.href} target="_blank" rel="noopener noreferrer">
+                {t('Find this place on Google Maps')}
+              </a>
+            )}
           </Section>
           <Section label={t('Directions or parking')} hint={t('Optional')}>
             <input className="input" value={venue.notes ?? ''} onChange={(e) => setVenue({ notes: e.target.value })} />

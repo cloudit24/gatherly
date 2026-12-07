@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildIcs, eventRange, googleCalendarUrl, meetingProvider, publicEvent, rsvpClosed, sanitizeEvent, wallTimeToUtc } from '../lib/calendar.ts';
+import { buildIcs, eventRange, googleCalendarUrl, meetingProvider, publicEvent, rsvpClosed, sanitizeEvent, venueMapLink, wallTimeToUtc } from '../lib/calendar.ts';
 import type { EventDetails } from '../lib/types.ts';
 
 const ev = (over: Partial<EventDetails> = {}): EventDetails => ({ kind: 'party', start: '2027-05-14T18:00', timezone: 'Asia/Dubai', mode: 'in_person', ...over });
@@ -72,4 +72,13 @@ test('meeting provider is detected from the link', () => {
 test('google calendar link carries UTC dates', () => {
   const u = new URL(googleCalendarUrl({ uid: 'a', title: 'Party', event: ev() })!);
   assert.equal(u.searchParams.get('dates'), '20270514T140000Z/20270514T160000Z');
+});
+
+test('the map button uses the host link, else a Google Maps search for the venue', () => {
+  assert.deepEqual(venueMapLink({ mapUrl: 'https://maps.app.goo.gl/abc' }), { href: 'https://maps.app.goo.gl/abc', google: true });
+  assert.deepEqual(venueMapLink({ mapUrl: 'https://www.google.com/maps/place/x' }), { href: 'https://www.google.com/maps/place/x', google: true });
+  assert.equal(venueMapLink({ mapUrl: 'https://www.openstreetmap.org/x' })?.google, false);
+  assert.equal(venueMapLink({ name: 'The Old Mill', address: '1 Mill Lane, York' })?.href, 'https://www.google.com/maps/search/?api=1&query=The%20Old%20Mill%2C%201%20Mill%20Lane%2C%20York');
+  assert.equal(venueMapLink({ notes: 'Park at the back' }), null);
+  assert.equal(venueMapLink(undefined), null);
 });

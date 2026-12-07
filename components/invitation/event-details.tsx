@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { useT } from '@/components/i18n';
-import { eventRange, googleCalendarUrl, meetingProvider, outlookCalendarUrl, type CalendarEntry } from '@/lib/calendar';
+import { eventRange, googleCalendarUrl, meetingProvider, outlookCalendarUrl, venueMapLink, type CalendarEntry } from '@/lib/calendar';
 import { eventDateText, eventTimeText, zoneLabel } from '@/lib/event-format';
 import { intlLocale } from '@/lib/utils';
 import type { DetailPart } from '@/lib/page-layout';
@@ -92,6 +92,7 @@ export function EventDetailsCard({
   const joinUrl = meetingUrl ?? online?.url;
   const provider = meetingProvider(online ? { ...online, url: joinUrl ?? '' } : undefined);
   const venue = event.mode !== 'online' ? event.venue : undefined;
+  const map = venueMapLink(venue);
   const show = detailRows(event, parts);
   if (!Object.values(show).some(Boolean)) return null;
 
@@ -127,10 +128,10 @@ export function EventDetailsCard({
               {venue.name && <div className="inv-facts__big">{venue.name}</div>}
               {venue.address && <div style={{ whiteSpace: 'pre-line' }}>{venue.address}</div>}
               {venue.notes && <p className="inv-facts__note">{venue.notes}</p>}
-              {venue.mapUrl && (
+              {map && (
                 <div className="inv-actions">
-                  <a className="inv-btn" href={venue.mapUrl} target="_blank" rel="noopener noreferrer">
-                    {t('Open map')}
+                  <a className="inv-btn" href={map.href} target="_blank" rel="noopener noreferrer">
+                    {map.google ? t('Open in Google Maps') : t('Open map')}
                   </a>
                 </div>
               )}
