@@ -12,6 +12,8 @@ First Gatherly release, forked from FormCraft.
 - The footer credit reads "Gatherly Powered by Cloudit24"; Cloudit24 links to its GitHub (override with `NEXT_PUBLIC_GATHERLY_COMPANY_URL`).
 
 ### Added
+- README opens with an animated banner (an envelope opening to the Gatherly card, still for reduced motion), the one-line install for Linux, macOS and Windows, screenshots and a link to the website; the full feature list follows unchanged.
+- A project website in `docs/` for GitHub Pages: the page opens like an invitation, shows the guest page, card designer and guest list from screenshots of placeholder invitations, and leads with the one-line install. Fonts are bundled; motion respects reduced-motion.
 - Five more openings: curtains and doors that part when the guest opens them, and a card that unfolds, flips over or pops in.
 - Card design plays an opening or effect on the card you're editing as soon as you click it, without switching to Preview.
 - Page background in Card design: keep the tint from the card, pick your own colour, or upload a photo behind the card, softened none, light or strong. Changing template or preset keeps it.

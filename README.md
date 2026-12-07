@@ -1,10 +1,38 @@
-# Gatherly
+<p align="center">
+  <a href="https://cloudit24.github.io/gatherly/"><img src="docs/img/banner.svg" width="900" alt="Gatherly: an envelope opens and a card reads Gatherly, invitations you host yourself."></a>
+</p>
 
-Invitations and RSVPs you host yourself: weddings, birthdays, dinners, meetings, workshops, any gathering.
+<p align="center">
+  Invitations and RSVPs you host yourself: weddings, birthdays, dinners, meetings, workshops, any gathering.<br>
+  <a href="https://cloudit24.github.io/gatherly/"><b>Take the tour</b></a> &nbsp;&nbsp; <a href="#install">Install</a> &nbsp;&nbsp; <a href="#what-it-does">What it does</a>
+</p>
 
 Design an invitation card, add the date, the venue or a meeting link, send each guest a personal link, and see who is coming and how many people they bring. Gatherly runs in one Docker container on your own server. Guests, replies and settings stay in a database you control, and the app makes no outbound calls of its own.
 
-![An invitation as a guest sees it](docs/img/invitation.png)
+## Install in one line
+
+**Linux / macOS**
+```bash
+curl -fsSL https://raw.githubusercontent.com/cloudit24/gatherly/main/install.sh | bash
+```
+
+**Windows (PowerShell)**
+```powershell
+irm https://raw.githubusercontent.com/cloudit24/gatherly/main/install.ps1 | iex
+```
+
+The installer checks Docker, asks a few questions and starts Gatherly. Then open port 3000 and create the admin account. Prefer to do it by hand? See [Install](#install) below.
+
+<img src="docs/shots/board.png" alt="A board meeting invitation as a guest sees it: the card, the details and the reply card.">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/shots/designer.png" alt="The card designer: the card in the middle, card designs on the right."></td>
+    <td width="50%"><img src="docs/shots/guests.png" alt="The guest list with counts and a row per guest."></td>
+  </tr>
+</table>
+
+<sub>Screenshots show placeholder invitations and guests.</sub>
 
 Gatherly is built on [FormCraft](https://github.com/shatheitguy/formcraft) (MIT) and keeps everything FormCraft does: the drag-and-drop form builder, templates, the responses table and insights, PDF and Excel reports, users and roles, two-factor sign-in, email, Telegram and WhatsApp notifications, backups, multilingual forms and dedicated per-form ports. A form becomes an invitation when it has an event.
 

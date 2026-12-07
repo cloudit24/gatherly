@@ -1,0 +1,554 @@
+/* Hallmark · shape: Invitation Suite (custom order: envelope hero, proofs, ink band, reply card) · genre: editorial · theme: Specimen (deal 2/3, seed gatherly-self-hosted-invitations-rsvps-20f0·73f7abbf·2026-12-07·r0; faces swapped to the product's own Young Serif and Hanken Grotesk, bundled) · job: try (install) · draw: manual
+ * hero: Stage, words left, the envelope right · nav: edge-aligned, wordmark, four links, one action · footer: credit line over one small line · imagery: the product, captured from the running app · signature: the envelope opens on arrival and the letter inside is the real guest page
+ * axes: light/serif/warm-oat · posture: restrained · contrast: pass · fold: pass · motion: by request (the theme keeps still; the user asked for animation) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, screenshots are dark admin screens on oat paper; framed as proofs on a paper step with a hairline so they read as prints laid on the table */
+/* Hallmark · waive 44c · the letter rises 46% above the measured envelope box, shots show letter plus envelope centred on the words · the open envelope is one picture and its true centre sits level with the headline */
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/* base.css sits in a layer, so its small-screen token overrides lose to the unlayered tokens.css;
+   they are restated here so phones get the narrow gutter. */
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; }
+}
+
+/* ------------------------------------------------------------------ chrome */
+.skip {
+  position: absolute;
+  left: var(--space-md);
+  top: var(--space-md);
+  z-index: var(--z-modal);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  text-decoration: none;
+}
+.nav nav {
+  margin-inline-start: auto;
+}
+.nav__links {
+  display: flex;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.nav__links a {
+  text-decoration: none;
+  padding-block: var(--space-2xs);
+  border-bottom: var(--rule-hair) solid transparent;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.nav__links a:hover {
+  border-bottom-color: var(--color-accent);
+}
+@media (max-width: 52rem) {
+  .nav nav {
+    display: none;
+  }
+  .nav .btn {
+    margin-inline-start: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.btn--primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn--primary:hover {
+  background: var(--color-ink-2);
+}
+.btn--secondary {
+  background: transparent;
+  color: var(--color-ink);
+}
+.btn--secondary:hover {
+  background: var(--color-paper-2);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  transition: none;
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn--small {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+main a:not(.btn) {
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+main a:not(.btn):hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ------------------------------------------------------------------ hero: the envelope */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--gap-columns);
+  min-height: min(calc(100svh - 80px), 720px);
+  /* Extra room on top: the open flap reaches above the envelope. */
+  padding-block: var(--space-2xl) var(--space-xl);
+}
+.hero__words {
+  display: grid;
+  gap: var(--space-lg);
+}
+.hero h1 {
+  font-size: clamp(2.75rem, 4.2vw + 0.75rem, 4.75rem);
+  line-height: 1.02;
+}
+
+/* An ink envelope with a wine seal; the letter is a screenshot of a real guest page. The default
+   state is the open one: the keyframes run from closed, so no scripts and reduced motion both get
+   the finished picture. */
+.envelope {
+  position: relative;
+  width: min(100%, 580px);
+  justify-self: center;
+  aspect-ratio: 7 / 5;
+  /* Room above for the letter as it rises out. */
+  margin: 30% 0 0;
+  perspective: 1200px;
+}
+.envelope__back {
+  position: absolute;
+  inset: 0;
+  background: var(--color-envelope-2);
+  box-shadow: var(--shadow-paper);
+}
+.envelope__letter {
+  position: absolute;
+  inset: 4% 5% 6%;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-paper);
+  transform: translateY(-46%);
+  animation: letter-out 900ms var(--ease-out) 1250ms backwards;
+}
+.envelope__letter img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.envelope__pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--color-envelope);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope__flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56%;
+  z-index: 0;
+  background: var(--color-envelope-2);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(180deg);
+  animation: flap-open 650ms var(--ease-in-out) 500ms backwards;
+}
+.envelope__seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 3;
+  width: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-seal);
+  border: 3px solid var(--color-envelope);
+  /* Broken once the envelope is open: at rest it is scaled away, not hidden. */
+  transform: translate(-50%, -50%) scale(0);
+  animation: seal-break 350ms var(--ease-in) 250ms backwards;
+}
+@keyframes flap-open {
+  from {
+    z-index: 4;
+    transform: rotateX(0deg);
+  }
+  50% {
+    z-index: 4;
+  }
+}
+@keyframes seal-break {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes letter-out {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------------ sections */
+.section {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--section-gap-s);
+}
+.section__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: var(--gap-columns);
+}
+.section__head p {
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+@media (max-width: 52rem) {
+  .hero,
+  .section__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    min-height: 0;
+  }
+  .envelope {
+    margin: 26% auto 0;
+  }
+}
+
+/* A screenshot is a proof laid on the table: a paper step, a hairline, a caption under it. */
+.proof {
+  margin: 0;
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+.proof img {
+  width: 100%;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  box-shadow: var(--shadow-paper);
+  background: var(--color-paper-2);
+}
+.proof figcaption {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+  align-items: end;
+  gap: var(--gap-columns);
+}
+@media (max-width: 40rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proof--phone {
+    max-width: 60%;
+    justify-self: center;
+  }
+}
+
+/* The designer beside the openings, set as rows falling through the page: the type itself rather
+   than a picture of it. */
+.proof--narrow {
+  width: min(100%, 72%);
+  margin-inline-start: auto;
+}
+@media (max-width: 52rem) {
+  .proof--narrow {
+    width: 100%;
+  }
+}
+.openings {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+.openings__words {
+  display: grid;
+  gap: var(--space-md);
+}
+.openings h3 {
+  font-size: var(--text-title);
+}
+.waterfall {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+.waterfall li {
+  padding-block: var(--space-2xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.waterfall li:nth-child(1) {
+  font-size: var(--text-3xl);
+}
+.waterfall li:nth-child(2) {
+  font-size: var(--text-2xl);
+}
+.waterfall li:nth-child(3) {
+  font-size: var(--text-xl);
+}
+.waterfall li:nth-child(4) {
+  font-size: var(--text-lg);
+}
+.waterfall li:nth-child(5) {
+  font-size: var(--text-md);
+}
+.openings__words p {
+  color: var(--color-ink-2);
+}
+@media (max-width: 52rem) {
+  .openings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ the ink band */
+.band {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding-block: var(--section-gap-s);
+  margin-block: var(--section-gap-s);
+}
+.band__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+.facts {
+  margin: 0;
+  display: grid;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-top: var(--rule-hair) solid color-mix(in oklab, var(--color-paper) 30%, transparent);
+}
+.facts dt {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: color-mix(in oklab, var(--color-paper) 78%, var(--color-ink));
+}
+.facts dd {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+@media (max-width: 52rem) {
+  .band__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ the reply card: install */
+.reply {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-lg) var(--gap-columns);
+  align-items: start;
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--space-xl);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  outline: var(--rule-hair) solid var(--color-rule);
+  outline-offset: 6px;
+}
+.tabs {
+  display: grid;
+  gap: var(--space-sm);
+}
+.tabs__list {
+  display: flex;
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+}
+.tabs__list [role='tab'] {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+.tabs__list [role='tab']:hover {
+  color: var(--color-ink);
+}
+.tabs__list [role='tab'][aria-selected='true'] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
+}
+.tabs__list [role='tab']:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  transition: none;
+}
+.tabs__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.code {
+  margin: 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  /* The whole command stays readable on a phone; breaks fall anywhere in the URL. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code {
+  font-family: var(--font-outlier);
+  font-size: 0.92em;
+}
+.small {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.status {
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
+.reply__head {
+  display: grid;
+  gap: var(--space-md);
+}
+.reply__body {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+@media (max-width: 52rem) {
+  .reply {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 40rem) {
+  .reply {
+    padding: var(--space-xl) var(--space-md);
+  }
+  .tabs__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ footer */
+.footer {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  padding-block: var(--space-2xl) var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  text-align: center;
+}
+.credit {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+.footer a {
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+.footer a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ------------------------------------------------------------------ motion: one reveal for the proofs */
+/* Visible by default; the script adds .is-waiting only when motion is welcome, so no-script and
+   reduced-motion visitors see every proof at once. */
+.proof.is-waiting {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.proof {
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope__letter,
+  .envelope__flap,
+  .envelope__seal {
+    animation: none;
+  }
+  .proof {
+    transition: none;
+  }
+}
