@@ -10,6 +10,7 @@
 - Dashboard cards, insights, reports.
 - Page layouts (branch `feat/page-layouts`): grid model and sanitizer (`lib/page-layout.ts`), shared renderer (`components/invitation/page-renderer.tsx`), Page layout tab (`components/builder/page-designer.tsx`), a starter per template.
 - Text style, card shape, change template, twelve templates, opening and effects (branch `feat/invitation-motion`): `lib/text-style.ts`, `components/invitation/motion.tsx`, `withTemplateLook` in `lib/design.ts`.
+- Fireworks, confetti, professional effects (shimmer, rising dots, accent lines), seven Business templates, Slate and Harbour presets, Google Maps venue link (branch `feat/pro-templates-effects`): `venueMapLink` in `lib/calendar.ts`.
 
 ## Open
 - Arabic and Tamil translations for the new strings (English shows until then).
