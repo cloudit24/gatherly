@@ -16,3 +16,6 @@ A guest's link carries a 128-bit random token (`?g=`). Anyone with the link can 
 
 ## 2026-12-05: Event times are wall time plus an IANA zone
 `event.start` is stored as the local time where the event happens (`2027-03-06T17:00`) with `event.timezone`. Conversions use `Intl`, with no date library.
+
+## 2026-12-07: Invitation pages are a block grid, not host HTML
+The page layout is stored as JSON in `schema.settings.page` (rows → columns with 12-column spans → typed blocks) and sanitized on every save (`sanitizePage`). Hosts never write HTML or CSS: text is plain, links are `https:`/`mailto:`/`tel:` only, pictures go through `safeImageUrl`, and colours come from the card design. Every page keeps exactly one reply form. Invitations without a saved page render the classic stack, so no data migration was needed. New block types extend the union in `lib/page-layout.ts`, the renderer, the panel and the sanitizer together.

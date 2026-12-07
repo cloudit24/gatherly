@@ -1,6 +1,7 @@
 import type { Form, Submission } from '@prisma/client';
 import { publicEvent, sanitizeEvent } from './calendar';
 import { sanitizeDesign } from './design';
+import { sanitizePage } from './page-layout';
 import { DEFAULT_SETTINGS } from './fields';
 import { isFormLayout } from './form-layout';
 import { isAccent } from './theme';
@@ -102,6 +103,7 @@ export function isValidSchema(s: unknown): s is FormSchema {
 export function sanitizeInvitation(schema: FormSchema): FormSchema {
   const event = sanitizeEvent(schema.event);
   const design = sanitizeDesign(schema.settings?.design, safeImageUrl);
+  const page = event ? sanitizePage(schema.settings?.page, safeImageUrl) : undefined;
   const ids = new Set(schema.fields.map((f) => f.id));
   const fields = schema.fields.map((f) => {
     // A condition may only point at another existing question.
@@ -111,5 +113,5 @@ export function sanitizeInvitation(schema: FormSchema): FormSchema {
     const prefill = f.prefill === 'name' || f.prefill === 'email' || f.prefill === 'phone' ? f.prefill : undefined;
     return { ...f, showWhen: cond?.values.length ? cond : undefined, prefill };
   });
-  return { ...schema, fields, event, settings: { ...schema.settings, design } };
+  return { ...schema, fields, event, settings: { ...schema.settings, design, page } };
 }

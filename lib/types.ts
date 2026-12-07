@@ -1,3 +1,5 @@
+import type { PageLayout } from './page-layout';
+
 export type FieldType =
   | 'text'
   | 'textarea'
@@ -123,6 +125,8 @@ export interface FormSettings {
   confirm?: FormConfirm;
   /** How the invitation card looks (lib/design.ts). */
   design?: InvitationDesign;
+  /** The invitation page's rows, columns and blocks (lib/page-layout.ts); missing = the classic stack. */
+  page?: PageLayout;
 }
 
 /* ------------------------------- invitations ------------------------------- */
