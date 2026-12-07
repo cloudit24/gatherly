@@ -83,19 +83,19 @@ valid_port() { [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
 
 # ---------- banner ----------
 banner() {
-  local tag='The self-hosted form builder · Docker setup'
+  local tag='Invitations you host yourself · Docker setup'
   local rows=(
-    '███████╗ ██████╗ ██████╗ ███╗   ███╗ ██████╗██████╗  █████╗ ███████╗████████╗'
-    '██╔════╝██╔═══██╗██╔══██╗████╗ ████║██╔════╝██╔══██╗██╔══██╗██╔════╝╚══██╔══╝'
-    '█████╗  ██║   ██║██████╔╝██╔████╔██║██║     ██████╔╝███████║█████╗     ██║'
-    '██╔══╝  ██║   ██║██╔══██╗██║╚██╔╝██║██║     ██╔══██╗██╔══██║██╔══╝     ██║'
-    '██║     ╚██████╔╝██║  ██║██║ ╚═╝ ██║╚██████╗██║  ██║██║  ██║██║        ██║'
-    '╚═╝      ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝        ╚═╝'
+    ' ██████╗  █████╗ ████████╗██╗  ██╗███████╗██████╗ ██╗     ██╗   ██╗'
+    '██╔════╝ ██╔══██╗╚══██╔══╝██║  ██║██╔════╝██╔══██╗██║     ╚██╗ ██╔╝'
+    '██║  ███╗███████║   ██║   ███████║█████╗  ██████╔╝██║      ╚████╔╝'
+    '██║   ██║██╔══██║   ██║   ██╔══██║██╔══╝  ██╔══██╗██║       ╚██╔╝'
+    '╚██████╔╝██║  ██║   ██║   ██║  ██║███████╗██║  ██║███████╗   ██║'
+    ' ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝   ╚═╝'
   )
   # Plain text when the output is a log rather than a terminal, or too narrow for the art.
   if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ] || [ "$(tput cols 2>/dev/null || echo 80)" -lt 80 ]; then
     printf '\n%s  Gatherly installer%s\n%s  %s%s\n' "$B" "$N" "$D" "$tag" "$N"
-    printf '%s  Powered by %s%s%s · https://github.com/cloudit24/gatherly%s\n\n' "$D" "$N$B" 'Gatherly' "$N$D" "$N"
+    printf '%s  Powered by %s%s%s · https://cloudit24.github.io/gatherly/%s\n\n' "$D" "$N$B" 'Gatherly' "$N$D" "$N"
     return
   fi
   local shades=(217 210 174 167 131 88) i s   # wine red, light to dark
@@ -108,9 +108,9 @@ banner() {
   printf '\n  %s' "$D"
   for ((i = 0; i < ${#tag}; i++)); do printf '%s' "${tag:i:1}"; sleep 0.012; done
   printf '%s\n' "$N"
-  printf '  %sPowered by%s \e[1;38;5;167mGatherly\e[0m %s· https://github.com/cloudit24/gatherly%s\n\n  ' "$D" "$N" "$D" "$N"
-  # A form filling itself in.
-  local steps=('Fields' 'Logic' 'Branding' 'Submit')
+  printf '  %sPowered by%s \e[1;38;5;167mGatherly\e[0m %s· https://cloudit24.github.io/gatherly/%s\n\n  ' "$D" "$N" "$D" "$N"
+  # An invitation coming together.
+  local steps=('Card' 'Details' 'Guests' 'Replies')
   for s in "${steps[@]}"; do printf '\e[38;5;245m▢ %s\e[0m   ' "$s"; done
   printf '\r  '
   for s in "${steps[@]}"; do sleep 0.18; printf '\e[1;38;5;167m✓\e[0m %s   ' "$s"; done
@@ -120,8 +120,33 @@ banner() {
 [ -n "${FC_SUDO_RETRY:-}" ] || banner
 
 # ---------- prerequisites ----------
+# Docker missing on Linux: offer Docker's own convenience script (it adds Docker's package
+# repository and installs Docker Engine with the Compose plugin), then start the service.
+install_docker() {
+  local os sudo=
+  os=$(uname -s 2>/dev/null || echo unknown)
+  if [ "$os" != Linux ]; then
+    die "Docker is not installed. Install Docker Desktop from https://docs.docker.com/get-docker/ and re-run."
+  fi
+  if [ "$(id -u)" != 0 ]; then
+    command -v sudo > /dev/null || die "Docker is not installed, and installing it needs root. Run this installer as root, or get Docker from https://docs.docker.com/engine/install/ and re-run."
+    sudo=sudo
+  fi
+  command -v curl > /dev/null || die "Docker is not installed, and curl is needed to install it. Install curl (or Docker) and re-run."
+  warn "Docker is not installed."
+  printf '  %sGatherly runs in Docker. It can be installed now with the official script from https://get.docker.com%s\n' "$D" "$N"
+  yesno "Install Docker now?" y || die "Docker is required. Get it from https://docs.docker.com/engine/install/ and re-run."
+  info "Installing Docker (this takes a minute or two)…"
+  curl -fsSL https://get.docker.com | $sudo sh || die "Docker's installer failed — see the messages above, or install Docker by hand: https://docs.docker.com/engine/install/"
+  if command -v systemctl > /dev/null; then $sudo systemctl enable --now docker > /dev/null 2>&1 || true; fi
+  ok "Docker installed"
+}
+
 if [ "$DRY_RUN" = 0 ]; then
-  command -v docker > /dev/null || die "Docker is not installed. Get it from https://docs.docker.com/get-docker/ and re-run."
+  if ! command -v docker > /dev/null; then
+    install_docker
+    command -v docker > /dev/null || die "Docker is still not installed. Get it from https://docs.docker.com/get-docker/ and re-run."
+  fi
   docker compose version > /dev/null 2>&1 || die "Docker Compose v2 is required ('docker compose'). Update Docker and re-run."
   if ! docker info > /dev/null 2>&1; then
     # Usually "permission denied" on the Docker socket: re-run the whole installer with sudo.
