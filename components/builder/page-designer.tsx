@@ -365,9 +365,7 @@ function TemplateDialog({ open, onClose, onApply }: { open: boolean; onClose: ()
               onClick={() => setPicked(tpl.id)}
               className={cn('rounded-lg p-2 text-start transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600', on ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400')}
             >
-              <div className="rounded p-1" style={{ background: d.paper }}>
-                <Thumb page={pageFor(schema)} accent={d.accent} />
-              </div>
+              <Thumb page={pageFor(schema)} accent={d.accent} paper={d.paper} />
               <div className="mt-1.5 text-xs font-semibold text-slate-900">{t(tpl.name)}</div>
               <div className="text-[11px] leading-snug text-slate-500">{t(tpl.tagline)}</div>
             </button>
@@ -400,9 +398,9 @@ function RowItem({ row, name, split, selected, onSelect }: { row: Row; name: str
 }
 
 /** A small drawing of a layout for the starter picker. */
-function Thumb({ page, accent }: { page: PageLayout; accent: string }) {
+function Thumb({ page, accent, paper }: { page: PageLayout; accent: string; paper?: string }) {
   return (
-    <div className="flex h-20 flex-col gap-0.5 overflow-hidden rounded bg-slate-100 p-1" aria-hidden>
+    <div className="flex h-20 flex-col gap-0.5 overflow-hidden rounded bg-slate-100 p-1" style={paper ? { background: paper } : undefined} aria-hidden>
       {page.rows.map((r) => (
         <div
           key={r.id}
