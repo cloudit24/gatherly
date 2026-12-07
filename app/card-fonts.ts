@@ -4,7 +4,7 @@ import { Bricolage_Grotesque, Hanken_Grotesk, Pinyon_Script, Young_Serif } from 
 
 const serif = Young_Serif({ weight: '400', subsets: ['latin'], variable: '--font-card-serif', display: 'swap' });
 const script = Pinyon_Script({ weight: '400', subsets: ['latin'], variable: '--font-card-script', display: 'swap', preload: false });
-const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-card-sans', display: 'swap' });
+const sans = Hanken_Grotesk({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-card-sans', display: 'swap' });
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-card-display', display: 'swap', preload: false });
 
 /** Class names that declare the --font-card-* variables; set once on <html>. */
