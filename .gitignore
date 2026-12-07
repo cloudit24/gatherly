@@ -11,3 +11,6 @@ data/
 npm-debug.log*
 .env.bak.*
 .claude/
+
+# Hallmark design log
+.hallmark/
