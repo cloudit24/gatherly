@@ -501,8 +501,9 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
       ) : mode === 'preview' && draft.schema.event ? (
         // Invitations: exactly the guest page (card, details card, reply card), nothing is saved.
         <div className="relative flex-1 overflow-y-auto">
-          <div key={replay} className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={motionLook.opening}>
-            <InvitationMotion contained opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
+          <div key={replay} className="inv-page" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={motionLook.opening} data-play={replay ? '' : undefined}>
+            {/* After the host clicks Play it plays even with reduced motion on; on first show it follows the system. */}
+            <InvitationMotion contained force={replay > 0} opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
             <InvitationPageRenderer
                 description={draft.description}
                 design={draft.schema.settings.design}
@@ -583,12 +584,12 @@ export function FormBuilder({ initial, responses, portRange }: { initial: FormDT
                 </div>
                 {draft.schema.event && (
                   // The card as guests see it; its words and look are edited in the settings panel.
-                  <div className="inv-page inv-page--inline relative overflow-hidden" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={replay ? motionLook.opening : undefined}>
+                  <div className="inv-page inv-page--inline relative overflow-hidden" style={designVars(draft.schema.settings.design, draft.schema.event)} data-opening={replay ? motionLook.opening : undefined} data-play={replay ? '' : undefined}>
                     {/* Keyed so a CSS opening restarts each time the host clicks one in Card design. */}
                     <div key={replay}>
                       <InvitationCard title={draft.title} description={draft.description} event={draft.schema.event} design={draft.schema.settings.design} locale={formLanguages(draft.schema)[0]} />
                     </div>
-                    <InvitationMotion contained trigger={replay} opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
+                    <InvitationMotion contained force trigger={replay} opening={motionLook.opening} effect={motionLook.effect} title={draft.title} />
                   </div>
                 )}
                 <FormFrame branding={branding} category={draft.category} layout={layout}>
