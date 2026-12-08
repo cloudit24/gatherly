@@ -5,6 +5,7 @@
 First Gatherly release, forked from FormCraft.
 
 ### Fixed
+- In the editor, clicking an opening, an effect or Play now plays it even when the computer asks for reduced motion (Windows with Animation effects off), so the host can see what they picked. Guests who turn motion off still get the page at once.
 - The installers show a GATHERLY banner, "Invitations you host yourself" and the website link instead of FormCraft's. On Linux without Docker, `install.sh` offers to install it with Docker's official script (https://get.docker.com) and starts it; Windows points to Docker Desktop via winget.
 - Invitations ignore the form's Split and Minimal looks, so the reply form no longer draws a second title panel inside its column. The template picker no longer offers a form look for invitations.
 - The "Powered by" credit sits centred in the invitation footer instead of at the bottom edge of the pill.

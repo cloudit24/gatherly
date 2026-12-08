@@ -19,8 +19,10 @@ const OPEN_MS = 1500;
  * page at once (the CSS hides the covers and effects for them).
  * `contained` keeps it inside its parent (the builder preview) instead of covering the window.
  * `trigger` (the editing canvas) plays only when the count goes up, never on first show, and leaves focus alone.
+ * `force` is for the builder only: the host clicked Play, so it plays even when their system prefers
+ * reduced motion (the page wrapper carries data-play so the CSS lets it through). Guests never get it.
  */
-export function InvitationMotion({ opening, effect, title, contained, trigger }: { opening: InvitationOpening; effect: InvitationEffect; title: string; contained?: boolean; trigger?: number }) {
+export function InvitationMotion({ opening, effect, title, contained, trigger, force }: { opening: InvitationOpening; effect: InvitationEffect; title: string; contained?: boolean; trigger?: number; force?: boolean }) {
   const t = useT();
   const onDemand = trigger !== undefined;
   const [ownRun, setRun] = useState(0);
@@ -40,7 +42,7 @@ export function InvitationMotion({ opening, effect, title, contained, trigger }:
   }, [onDemand]);
 
   useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = !force && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still || idle) {
       setPhase('open');
       setPlaying(false);
@@ -55,7 +57,7 @@ export function InvitationMotion({ opening, effect, title, contained, trigger }:
     }
     setPhase('open');
     setPlaying(effect !== 'none');
-  }, [opening, effect, run, idle, onDemand, cover]);
+  }, [opening, effect, run, idle, onDemand, cover, force]);
 
   // Covers: the envelope's flap opens or the panels part, the cover fades; then the effect.
   useEffect(() => {

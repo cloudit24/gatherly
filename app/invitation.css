@@ -1175,13 +1175,12 @@ body:has(.inv-page) {
   .inv-btn {
     transition: none;
   }
-  /* No opening or effects: the page shows at once. */
-  .inv-envelope,
-  .inv-cover,
-  .inv-fx {
+  /* No opening or effects: the page shows at once. The builder's Play (data-play) is the one
+     exception: the host asked to see it. */
+  .inv-page:not([data-play]) :is(.inv-envelope, .inv-cover, .inv-fx) {
     display: none;
   }
-  .inv-page[data-opening] :is(.inv-row, .inv-card) {
+  .inv-page[data-opening]:not([data-play]) :is(.inv-row, .inv-card) {
     animation: none;
   }
 }
